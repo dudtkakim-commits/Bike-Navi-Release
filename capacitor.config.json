@@ -1,0 +1,8 @@
+{
+  "appId": "com.bikenavi.pro",
+  "appName": "My Bike Navi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
