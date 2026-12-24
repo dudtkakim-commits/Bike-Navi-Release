@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v39 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v40 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -140,7 +140,7 @@
       .idle-clock-pill { order: 2; margin-left: 2px; margin-right: auto; }
       .sensor-pills { order: 3; }
     }
-    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver39 & 시계 유지 */
+    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver40 & 시계 유지 */
     @media (max-width: 539px) {
       .top-row {
         display: grid;
@@ -2116,7 +2116,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver39</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver40</span>
         <div id="dynamic-sensor-pills" class="dynamic-sensor-pills"></div>
       </div>
     </div>
@@ -2369,10 +2369,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v39) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v40) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v39</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v40</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2537,7 +2537,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v39</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v40</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2691,7 +2691,7 @@
 <!-- [v28] 블루투스 센서 별도 설정 전용 창 -->
 <div id="view-ble-settings" class="full-overlay-view">
   <div class="view-header">
-    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v39</span></h2>
+    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v40</span></h2>
     <button class="close-view-btn" onclick="closeBleSettingsView()">닫기 ✕</button>
   </div>
   <div class="scroll-body">
@@ -2740,8 +2740,8 @@
   </div>
 </div>
 
-<!-- [v39] 메인화면 뒤로가기 종료 확인 팝업 -->
-<div id="modal-app-exit" class="app-update-modal" style="z-index: 10010;">
+<!-- [v40] 메인화면 뒤로가기 종료 확인 팝업 -->
+<div id="modal-app-exit" class="app-update-modal" style="z-index: 99999;">
   <div class="app-update-card" style="max-width: 310px; text-align: center;">
     <div class="app-update-title" style="font-size: 16px; margin-bottom: 6px;">종료 하시겠습니까?</div>
     <div style="font-size: 12px; color: #94a3b8; line-height: 1.45;">예 버튼을 누르면 My Bike Navi 앱이 종료됩니다.</div>
@@ -2752,7 +2752,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v39";
+  const APP_VERSION = "v40";
   // =========================================================================
   // [v24] Firebase 무료 계정 / Cloud Firestore 동일 ID 다중 기기 자동 공유 설정
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에서 복사한 firebaseConfig 값을 붙여넣으면
@@ -12642,11 +12642,12 @@
   };
 
   // =========================================================================
-  // [v39] 1. 스마트폰 APK 상단 상태바(통신사·시간·배터리) 숨김 및 전체화면 꽉 채우기
-  //       2. 안드로이드 뒤로가기 단계별 복귀 및 메인화면 종료 확인 팝업
+  // [v40] 1. 스마트폰 APK 상단 상태바(통신사·시간·배터리) 완전 숨김 및 전체화면 꽉 채우기
+  //       2. 안드로이드 뒤로가기 단계별 복귀 및 메인화면 종료 확인 팝업 (이중 브리지 + 중복방지)
   // =========================================================================
-  function isNativeCapacitorApp_v39() {
+  function isNativeCapacitorApp_v40() {
     try {
+      if (window.BikeNaviNativeBridge) return true;
       return !!(window.Capacitor && (
         (typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) ||
         window.Capacitor.isNative === true
@@ -12656,19 +12657,37 @@
     }
   }
 
-  async function applyNativeImmersiveFullScreen() {
+  function isCapacitorPluginReady_v40(pluginName) {
     try {
       const cap = window.Capacitor;
-      const statusBar = cap && cap.Plugins && cap.Plugins.StatusBar;
-      if (statusBar) {
+      if (!cap || !cap.Plugins) return false;
+      // Capacitor 6의 Plugins Proxy 오판 방지: 반드시 isPluginAvailable로 실제 등록 여부 확인
+      if (typeof cap.isPluginAvailable === "function") {
+        return !!cap.isPluginAvailable(pluginName);
+      }
+      return !!cap.Plugins[pluginName];
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function applyNativeImmersiveFullScreen() {
+    try {
+      // 1) MainActivity 네이티브 브리지 최우선 호출 (Android 10~15 확실한 상태바 숨김)
+      if (window.BikeNaviNativeBridge && typeof window.BikeNaviNativeBridge.hideStatusBar === "function") {
+        try { window.BikeNaviNativeBridge.hideStatusBar(); } catch (_) {}
+      }
+      // 2) Capacitor StatusBar 플러그인 병행 호출
+      if (isCapacitorPluginReady_v40("StatusBar")) {
+        const statusBar = window.Capacitor.Plugins.StatusBar;
         if (typeof statusBar.setOverlaysWebView === "function") {
-          await statusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+          await Promise.resolve(statusBar.setOverlaysWebView({ overlay: true })).catch(() => {});
         }
         if (typeof statusBar.hide === "function") {
-          await statusBar.hide().catch(() => {});
+          await Promise.resolve(statusBar.hide()).catch(() => {});
         }
       }
-      if (isNativeCapacitorApp_v39()) {
+      if (isNativeCapacitorApp_v40()) {
         const hint = document.getElementById("fs-hint-tag");
         if (hint) hint.style.display = "none";
       }
@@ -12681,23 +12700,22 @@
     } catch (_) {}
   }
 
-  // 기존 웹 전체화면 체크/요청에 네이티브 APK 상태바 숨김 통합
-  const _origIsAppInFullScreen_v39 = isAppInFullScreen;
+  const _origIsAppInFullScreen_v40 = isAppInFullScreen;
   isAppInFullScreen = function() {
-    if (isNativeCapacitorApp_v39()) return true;
-    return _origIsAppInFullScreen_v39();
+    if (isNativeCapacitorApp_v40()) return true;
+    return _origIsAppInFullScreen_v40();
   };
 
-  const _origRequestAppFullScreen_v39 = requestAppFullScreen;
+  const _origRequestAppFullScreen_v40 = requestAppFullScreen;
   requestAppFullScreen = async function() {
-    if (isNativeCapacitorApp_v39()) {
+    if (isNativeCapacitorApp_v40()) {
       await applyNativeImmersiveFullScreen();
       return;
     }
-    return _origRequestAppFullScreen_v39();
+    return _origRequestAppFullScreen_v40();
   };
 
-  function isElVisible_v39(id) {
+  function isElVisible_v40(id) {
     const el = document.getElementById(id);
     if (!el) return false;
     const style = window.getComputedStyle(el);
@@ -12717,46 +12735,66 @@
   function confirmAppExit() {
     const modal = document.getElementById("modal-app-exit");
     if (modal) modal.style.display = "none";
+    // 1) MainActivity 네이티브 종료 브리지 최우선 호출
     try {
-      const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-      if (capApp && typeof capApp.exitApp === "function") {
-        capApp.exitApp();
+      if (window.BikeNaviNativeBridge && typeof window.BikeNaviNativeBridge.exitApp === "function") {
+        window.BikeNaviNativeBridge.exitApp();
+        return;
+      }
+    } catch (_) {}
+    // 2) Capacitor App 플러그인 종료
+    try {
+      if (isCapacitorPluginReady_v40("App") && typeof window.Capacitor.Plugins.App.exitApp === "function") {
+        window.Capacitor.Plugins.App.exitApp();
+        return;
+      }
+    } catch (_) {}
+    // 3) 웹/Cordova 폴백
+    try {
+      if (navigator.app && typeof navigator.app.exitApp === "function") {
+        navigator.app.exitApp();
         return;
       }
     } catch (_) {}
     try { window.close(); } catch (_) {}
   }
 
+  let lastBackHandledAt_v40 = 0;
   function handleAppBackNavigation() {
+    const now = Date.now();
+    // MainActivity 네이티브 콜백과 Capacitor App 리스너가 동시 호출될 때 2단계 건너뛰기 방지
+    if (now - lastBackHandledAt_v40 < 250) return;
+    lastBackHandledAt_v40 = now;
+
     // 1) 종료 확인 팝업이 떠 있으면 닫고 메인화면 대기 유지
-    if (isElVisible_v39("modal-app-exit")) {
+    if (isElVisible_v40("modal-app-exit")) {
       cancelAppExit();
       return;
     }
     // 2) 업데이트 팝업이 떠 있으면(강제 업데이트 아닐 때) 닫기
-    if (isElVisible_v39("modal-app-update")) {
+    if (isElVisible_v40("modal-app-update")) {
       if (!(typeof pendingUpdateInfo !== "undefined" && pendingUpdateInfo && pendingUpdateInfo.forceUpdate)) {
         if (typeof dismissAppUpdateModal === "function") dismissAppUpdateModal();
       }
       return;
     }
     // 3) 블루투스 센서 설정 화면: 스캔 결과 박스 → 센서 설정 닫기 (메뉴에서 열었으면 메뉴로 복귀)
-    if (isElVisible_v39("view-ble-settings")) {
-      if (isElVisible_v39("ble-scan-results-box") && typeof closeBleScanResultsBox === "function") {
+    if (isElVisible_v40("view-ble-settings")) {
+      if (isElVisible_v40("ble-scan-results-box") && typeof closeBleScanResultsBox === "function") {
         closeBleScanResultsBox();
         return;
       }
       if (typeof closeBleSettingsView === "function") closeBleSettingsView();
       return;
     }
-    // 4) 주행 기록 화면: 리플레이 지도 전체화면 → 상세 → 목록 → 기록 화면 닫기
-    if (isElVisible_v39("view-records")) {
+    // 4) 주행 기록 화면: 리플레이 지도 전체화면 → 기록 상세 → 기록 목록 → 기록 화면 닫기
+    if (isElVisible_v40("view-records")) {
       const replayWrap = document.getElementById("replay-map-wrapper");
       if (replayWrap && replayWrap.classList.contains("fullscreen-replay") && typeof toggleReplayMapFullScreen === "function") {
         toggleReplayMapFullScreen();
         return;
       }
-      if (isElVisible_v39("record-detail-container") && typeof showRecordList === "function") {
+      if (isElVisible_v40("record-detail-container") && typeof showRecordList === "function") {
         showRecordList();
         return;
       }
@@ -12764,7 +12802,7 @@
       return;
     }
     // 5) GPX 코스 탐색 화면: 지도 전체화면 → 탐색 화면 닫기
-    if (isElVisible_v39("view-map-explorer")) {
+    if (isElVisible_v40("view-map-explorer")) {
       const expStage = document.getElementById("gpx-preview-stage");
       if (expStage && expStage.classList.contains("fullscreen-explorer") && typeof toggleExplorerMapFullScreen === "function") {
         toggleExplorerMapFullScreen();
@@ -12774,7 +12812,7 @@
       return;
     }
     // 6) 설정/메뉴 화면 닫기
-    if (isElVisible_v39("view-menu")) {
+    if (isElVisible_v40("view-menu")) {
       if (typeof closeMenuView === "function") closeMenuView();
       return;
     }
@@ -12782,12 +12820,16 @@
     openAppExitModal();
   }
 
-  // Capacitor 네이티브 뒤로가기 및 웹/WebView 히스토리 뒤로가기 이중 바인딩
-  (function initV39NativeFullScreenAndBackHandler() {
+  // MainActivity.java OnBackPressedCallback에서 직접 호출할 전역 진입점
+  window.__bikeNaviHandleBackButton = handleAppBackNavigation;
+
+  (function initV40NativeFullScreenAndBackHandler() {
     applyNativeImmersiveFullScreen();
+    document.addEventListener("DOMContentLoaded", applyNativeImmersiveFullScreen);
     window.addEventListener("load", () => {
       applyNativeImmersiveFullScreen();
-      setTimeout(applyNativeImmersiveFullScreen, 500);
+      setTimeout(applyNativeImmersiveFullScreen, 300);
+      setTimeout(applyNativeImmersiveFullScreen, 1000);
     });
     window.addEventListener("focus", applyNativeImmersiveFullScreen);
     document.addEventListener("visibilitychange", () => {
@@ -12796,19 +12838,28 @@
       }
     });
 
-    let nativeBackBound = false;
+    // 1) Capacitor App 플러그인 실제 등록 확인 후 리스너 바인딩
+    let capAppBound = false;
     try {
-      const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-      if (capApp && typeof capApp.addListener === "function") {
-        capApp.addListener("backButton", () => {
+      if (isCapacitorPluginReady_v40("App") && typeof window.Capacitor.Plugins.App.addListener === "function") {
+        window.Capacitor.Plugins.App.addListener("backButton", () => {
           handleAppBackNavigation();
         });
-        nativeBackBound = true;
+        window.Capacitor.Plugins.App.addListener("appStateChange", (state) => {
+          if (state && state.isActive) applyNativeImmersiveFullScreen();
+        });
+        capAppBound = true;
       }
     } catch (_) {}
 
-    // @capacitor/app 미설치 빌드 또는 모바일 브라우저에서도 단계별 뒤로가기 동작 보장
-    if (!nativeBackBound) {
+    // 2) Cordova/WebView backbutton 이벤트 호환
+    document.addEventListener("backbutton", (e) => {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      handleAppBackNavigation();
+    }, false);
+
+    // 3) 모바일 브라우저 및 플러그인 미등록 환경용 히스토리 popstate 가드
+    if (!capAppBound && !window.BikeNaviNativeBridge) {
       try {
         if (!history.state || !history.state.bikeNaviBackGuard) {
           history.pushState({ bikeNaviBackGuard: true }, "", location.href);
