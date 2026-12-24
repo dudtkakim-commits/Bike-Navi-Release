@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v38 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v40 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -140,7 +140,7 @@
       .idle-clock-pill { order: 2; margin-left: 2px; margin-right: auto; }
       .sensor-pills { order: 3; }
     }
-    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver38 & 시계 유지 */
+    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver40 & 시계 유지 */
     @media (max-width: 539px) {
       .top-row {
         display: grid;
@@ -2116,7 +2116,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver38</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver40</span>
         <div id="dynamic-sensor-pills" class="dynamic-sensor-pills"></div>
       </div>
     </div>
@@ -2369,10 +2369,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v38) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v40) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v38</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v40</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2537,7 +2537,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v38</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v40</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2691,7 +2691,7 @@
 <!-- [v28] 블루투스 센서 별도 설정 전용 창 -->
 <div id="view-ble-settings" class="full-overlay-view">
   <div class="view-header">
-    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v38</span></h2>
+    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v40</span></h2>
     <button class="close-view-btn" onclick="closeBleSettingsView()">닫기 ✕</button>
   </div>
   <div class="scroll-body">
@@ -2739,8 +2739,19 @@
     </div>
   </div>
 </div>
+
+<!-- [v40] 메인화면 뒤로가기 종료 확인 팝업 -->
+<div id="modal-exit-confirm" class="app-update-modal" style="display:none; z-index:99999;" onclick="if(event.target===this) closeExitConfirmModal()">
+  <div class="app-update-card" style="max-width:300px; text-align:center;">
+    <div class="app-update-title" style="justify-content:center; font-size:17px;">종료 하시겠습니까?</div>
+    <div class="app-update-btns" style="margin-top:14px;">
+      <button type="button" id="btn-exit-confirm-yes" class="action-btn btn-go" style="padding:11px; font-size:14px; background:#ef4444;" onclick="confirmExitApp()">예</button>
+      <button type="button" id="btn-exit-confirm-no" class="action-btn btn-finish" style="padding:11px; font-size:14px; background:#334155;" onclick="closeExitConfirmModal()">아니오</button>
+    </div>
+  </div>
+</div>
 <script>
-  const APP_VERSION = "v38";
+  const APP_VERSION = "v40";
   // =========================================================================
   // [v24] Firebase 무료 계정 / Cloud Firestore 동일 ID 다중 기기 자동 공유 설정
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에서 복사한 firebaseConfig 값을 붙여넣으면
@@ -12628,6 +12639,183 @@
     _origFinishAndSaveWorkout_v35();
     resetFreeRideDemAnchor();
   };
+
+  // =========================================================================
+  // [v40] 단계별 뒤로가기 + 메인화면 종료 확인 팝업 (APK @capacitor/app + 웹 겸용)
+  // =========================================================================
+  function isElVisible_v40(el) {
+    if (!el) return false;
+    const st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (st) {
+      if (st.display === "none" || st.visibility === "hidden") return false;
+    } else if (el.style && el.style.display === "none") {
+      return false;
+    }
+    return true;
+  }
+
+  function showExitConfirmModal() {
+    const m = document.getElementById("modal-exit-confirm");
+    if (m) m.style.display = "flex";
+  }
+
+  function closeExitConfirmModal() {
+    const m = document.getElementById("modal-exit-confirm");
+    if (m) m.style.display = "none";
+  }
+
+  function confirmExitApp() {
+    closeExitConfirmModal();
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (capApp && typeof capApp.exitApp === "function") {
+      try {
+        capApp.exitApp();
+        return;
+      } catch (_) {}
+    }
+    // 웹/브라우저 환경 폴백
+    try { window.close(); } catch (_) {}
+  }
+
+  function returnFromRecordDetailToList_v40() {
+    const replayWrap = document.getElementById("replay-map-wrapper");
+    if (replayWrap) replayWrap.classList.remove("fullscreen-replay");
+    const navBar = document.getElementById("replay-nav-bar");
+    if (navBar) navBar.classList.remove("fullscreen-replay-active");
+    const btnFs = document.getElementById("btn-replay-fs");
+    if (btnFs) btnFs.textContent = "⛶ 지도 전체화면";
+
+    const detailEl = document.getElementById("record-detail-container");
+    const listEl = document.getElementById("record-list-container");
+    const totalEl = document.getElementById("records-total-summary");
+    const sportEl = document.getElementById("records-sport-summary");
+    if (detailEl) detailEl.style.display = "none";
+    if (listEl) listEl.style.display = "block";
+    if (totalEl) totalEl.style.display = "";
+    if (sportEl) sportEl.style.display = "";
+  }
+
+  function handleAppBackButton() {
+    // 1) 종료 확인 팝업이 열려 있으면 닫기만 수행
+    const exitModal = document.getElementById("modal-exit-confirm");
+    if (isElVisible_v40(exitModal)) {
+      closeExitConfirmModal();
+      return true;
+    }
+
+    // 2) 업데이트 알림 팝업
+    const updateModal = document.getElementById("modal-app-update");
+    if (isElVisible_v40(updateModal)) {
+      if (typeof dismissAppUpdateModal === "function") dismissAppUpdateModal();
+      else updateModal.style.display = "none";
+      return true;
+    }
+
+    // 3) 경로 복구 안내 모달 / 경로 이탈 알림 팝업
+    const restoreModal = document.getElementById("restore-route-modal");
+    if (isElVisible_v40(restoreModal)) {
+      restoreModal.style.display = "none";
+      return true;
+    }
+    const offroutePopup = document.getElementById("offroute-alert-popup");
+    if (isElVisible_v40(offroutePopup)) {
+      if (typeof dismissOffRouteAlert === "function") dismissOffRouteAlert();
+      else offroutePopup.style.display = "none";
+      return true;
+    }
+
+    // 4) BLE 센서 설정창 (내부 스캔 모달 우선 닫기 -> BLE 설정창 닫기)
+    const bleView = document.getElementById("view-ble-settings");
+    if (isElVisible_v40(bleView)) {
+      const scanBox = document.getElementById("ble-scan-results-box");
+      if (isElVisible_v40(scanBox)) {
+        if (typeof closeBleScanResultsBox === "function") closeBleScanResultsBox();
+        else scanBox.style.display = "none";
+        return true;
+      }
+      if (typeof closeBleSettingsView === "function") closeBleSettingsView();
+      else bleView.style.display = "none";
+      return true;
+    }
+
+    // 5) 메뉴 & 신체정보 관리 창
+    const menuView = document.getElementById("view-menu");
+    if (isElVisible_v40(menuView)) {
+      if (typeof closeMenuView === "function") closeMenuView();
+      else menuView.style.display = "none";
+      return true;
+    }
+
+    // 6) 주행 기록 조회 창 (리플레이 전체화면 -> 상세 기록 -> 기록 목록 닫기)
+    const recView = document.getElementById("view-records");
+    if (isElVisible_v40(recView)) {
+      const replayWrap = document.getElementById("replay-map-wrapper");
+      if (replayWrap && replayWrap.classList.contains("fullscreen-replay")) {
+        if (typeof toggleReplayMapFullScreen === "function") toggleReplayMapFullScreen();
+        return true;
+      }
+      const detailEl = document.getElementById("record-detail-container");
+      if (isElVisible_v40(detailEl)) {
+        returnFromRecordDetailToList_v40();
+        return true;
+      }
+      if (typeof closeRecordsView === "function") closeRecordsView();
+      else recView.style.display = "none";
+      return true;
+    }
+
+    // 7) GPX 코스 관리 & 카카오맵 탐색 창 (지도 전체화면 -> 창 닫기)
+    const expView = document.getElementById("view-map-explorer");
+    if (isElVisible_v40(expView)) {
+      const expStage = document.getElementById("gpx-preview-stage");
+      if (expStage && expStage.classList.contains("fullscreen-explorer")) {
+        if (typeof toggleExplorerMapFullScreen === "function") toggleExplorerMapFullScreen();
+        return true;
+      }
+      if (typeof closeExplorerView === "function") closeExplorerView();
+      else expView.style.display = "none";
+      return true;
+    }
+
+    // 8) 메인화면: 종료 확인 팝업 표시
+    showExitConfirmModal();
+    return true;
+  }
+
+  // 외부 네이티브 브리지에서 호출할 수 있도록 전역 노출
+  window.__handleBikeNaviBackButton = handleAppBackButton;
+
+  // APK(@capacitor/app) backButton 리스너 + 웹/폴백 popstate 가드
+  (function initBackButtonGuard_v40() {
+    let capBound = false;
+    const tryBindCapacitorBack = () => {
+      if (capBound) return;
+      const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (capApp && typeof capApp.addListener === "function") {
+        try {
+          capApp.addListener("backButton", () => {
+            handleAppBackButton();
+          });
+          capBound = true;
+        } catch (_) {}
+      }
+    };
+    tryBindCapacitorBack();
+    setTimeout(tryBindCapacitorBack, 1000);
+
+    // 웹 브라우저 / @capacitor/app 미설치 환경용 popstate 가드
+    try {
+      if (!window.history.state || !window.history.state.__bikeNaviGuard) {
+        window.history.pushState({ __bikeNaviGuard: true }, "");
+      }
+    } catch (_) {}
+    window.addEventListener("popstate", () => {
+      handleAppBackButton();
+      try {
+        window.history.pushState({ __bikeNaviGuard: true }, "");
+      } catch (_) {}
+    });
+  })();
 
 </script>
 </body>
