@@ -29,12 +29,12 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Patch Android Native Fullscreen & Swipe-Back (v41)
+      - name: Patch Android Native Fullscreen, Swipe-Back & Barometer (v42)
         run: |
           python3 - << 'EOF'
           import glob, os, textwrap
 
-          # 1. styles.xml: 초기 실행부터 상단 상태바 투명·숨김 및 컷아웃 확장
+          # 1. styles.xml (v41 동일)
           styles_path = "android/app/src/main/res/values/styles.xml"
           with open(styles_path, "r", encoding="utf-8") as f:
               s = f.read()
@@ -50,7 +50,7 @@ jobs:
               with open(styles_path, "w", encoding="utf-8") as f:
                   f.write(s)
 
-          # 2. AndroidManifest.xml: 스와이프 뒤로가기가 OS 예측 종료로 빠지지 않고 OnBackPressedCallback을 타도록 설정
+          # 2. AndroidManifest.xml (v41 동일)
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
               mf = f.read()
@@ -59,7 +59,7 @@ jobs:
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(mf)
 
-          # 3. BikeNaviNativePlugin.java + MainActivity.java 주입
+          # 3. BikeNaviNativePlugin.java (v41 전체화면/종료 + v42 기압센서 추가) & MainActivity.java (v41 동일)
           java_files = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
           assert java_files, "MainActivity.java not found"
           main_java = java_files[0]
@@ -68,13 +68,24 @@ jobs:
               pkg_line = f.readline().strip()
 
           plugin_java = pkg_line + "\n" + textwrap.dedent("""
+          import android.content.Context;
+          import android.hardware.Sensor;
+          import android.hardware.SensorEvent;
+          import android.hardware.SensorEventListener;
+          import android.hardware.SensorManager;
+          import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
           import com.getcapacitor.PluginCall;
           import com.getcapacitor.PluginMethod;
           import com.getcapacitor.annotation.CapacitorPlugin;
 
           @CapacitorPlugin(name = "BikeNaviNative")
-          public class BikeNaviNativePlugin extends Plugin {
+          public class BikeNaviNativePlugin extends Plugin implements SensorEventListener {
+              private SensorManager sensorManager;
+              private Sensor pressureSensor;
+              private boolean isBaroListening = false;
+              private long lastEmitMs = 0L;
+
               @PluginMethod
               public void enforceFullScreen(PluginCall call) {
                   if (getActivity() instanceof MainActivity) {
@@ -89,6 +100,72 @@ jobs:
                   if (getActivity() != null) {
                       getActivity().runOnUiThread(() -> getActivity().finishAffinity());
                   }
+              }
+
+              @PluginMethod
+              public void startBarometer(PluginCall call) {
+                  JSObject ret = new JSObject();
+                  try {
+                      if (sensorManager == null && getContext() != null) {
+                          sensorManager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+                      }
+                      if (sensorManager != null) {
+                          pressureSensor = sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE);
+                      }
+                      if (pressureSensor == null) {
+                          ret.put("available", false);
+                          call.resolve(ret);
+                          return;
+                      }
+                      if (!isBaroListening) {
+                          sensorManager.registerListener(this, pressureSensor, SensorManager.SENSOR_DELAY_UI);
+                          isBaroListening = true;
+                      }
+                      ret.put("available", true);
+                      call.resolve(ret);
+                  } catch (Exception e) {
+                      ret.put("available", false);
+                      call.resolve(ret);
+                  }
+              }
+
+              @PluginMethod
+              public void stopBarometer(PluginCall call) {
+                  if (sensorManager != null && isBaroListening) {
+                      sensorManager.unregisterListener(this);
+                      isBaroListening = false;
+                  }
+                  call.resolve();
+              }
+
+              @Override
+              public void onSensorChanged(SensorEvent event) {
+                  if (event == null || event.sensor == null || event.sensor.getType() != Sensor.TYPE_PRESSURE) return;
+                  if (event.values == null || event.values.length == 0) return;
+                  long now = System.currentTimeMillis();
+                  if (now - lastEmitMs < 250L) return;
+                  lastEmitMs = now;
+
+                  float hpa = event.values[0];
+                  float altM = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, hpa);
+                  JSObject data = new JSObject();
+                  data.put("pressureHpa", hpa);
+                  data.put("altitudeM", altM);
+                  data.put("timestamp", now);
+                  notifyListeners("barometerReading", data);
+              }
+
+              @Override
+              public void onAccuracyChanged(Sensor sensor, int accuracy) {
+              }
+
+              @Override
+              protected void handleOnDestroy() {
+                  if (sensorManager != null && isBaroListening) {
+                      sensorManager.unregisterListener(this);
+                      isBaroListening = false;
+                  }
+                  super.handleOnDestroy();
               }
           }
           """)
