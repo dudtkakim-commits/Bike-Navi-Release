@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v43 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v44 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -140,7 +140,7 @@
       .idle-clock-pill { order: 2; margin-left: 2px; margin-right: auto; }
       .sensor-pills { order: 3; }
     }
-    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver43 & 시계 유지 */
+    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver44 & 시계 유지 */
     @media (max-width: 539px) {
       .top-row {
         display: grid;
@@ -1956,6 +1956,8 @@
       box-shadow: inset 0 0 0 1.8px #334155;
     }
     .monthly-day-ring {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       display: flex;
       flex-direction: column;
@@ -1964,6 +1966,23 @@
       box-sizing: border-box;
       transition: transform 0.12s ease;
       position: relative;
+    }
+    .monthly-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .monthly-ring-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
     .monthly-day-num {
       font-size: 12px;
@@ -2307,7 +2326,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver43</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver44</span>
         <div id="dynamic-sensor-pills" class="dynamic-sensor-pills"></div>
       </div>
     </div>
@@ -2560,10 +2579,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v43) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v44) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v43</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v44</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2731,7 +2750,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v43</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v44</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2885,7 +2904,7 @@
 <!-- [v28] 블루투스 센서 별도 설정 전용 창 -->
 <div id="view-ble-settings" class="full-overlay-view">
   <div class="view-header">
-    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v43</span></h2>
+    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v44</span></h2>
     <button class="close-view-btn" onclick="closeBleSettingsView()">닫기 ✕</button>
   </div>
   <div class="scroll-body">
@@ -2951,10 +2970,10 @@
     <div id="monthly-cal-grid" class="monthly-grid"></div>
     <div class="monthly-legend">
       <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#ffffff;"></i>기록없음</span>
-      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#cbd5e1;"></i>🚶걷기/러닝머신걷기(2km)</span>
-      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#ea580c;"></i>🏃달리기/러닝머신달리기(1km)</span>
-      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#fdba74;"></i>🚴사이클(5km)</span>
-      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#eab308;"></i>👍복합운동(걷기만 제외)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#94a3b8;"></i>🚶걷기/러닝머신걷기(8km=100%)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#ea580c;"></i>🏃달리기/러닝머신달리기(30km=100%)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#fb923c;"></i>🚴사이클(60km=100%)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#eab308;"></i>👍복합운동(실제시간÷100%환산시간)</span>
     </div>
     <div id="monthly-day-detail" class="monthly-day-detail">
       <div style="font-weight:800; color:#475569;">날짜 원을 터치하면 해당 일의 운동 내역이 표시됩니다.</div>
@@ -2974,7 +2993,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v43";
+  const APP_VERSION = "v44";
   // =========================================================================
   // [v24] Firebase 무료 계정 / Cloud Firestore 동일 ID 다중 기기 자동 공유 설정
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에서 복사한 firebaseConfig 값을 붙여넣으면
@@ -13365,10 +13384,10 @@
     return `rgb(${r}, ${g}, ${bl})`;
   }
 
-  function getSportUnitDist_v43(sportType) {
-    if (sportType === "달리기" || sportType === "러닝머신 달리기") return 1.0;
-    if (sportType === "사이클") return 5.0;
-    return 2.0; // 걷기, 러닝머신 걷기
+  function getSportTargetKm_v44(sportType) {
+    if (sportType === "사이클") return 60.0;
+    if (sportType === "달리기" || sportType === "러닝머신 달리기") return 30.0;
+    return 8.0; // 걷기, 러닝머신 걷기
   }
 
   function computeDayCircleStyle_v43(dayRecords) {
@@ -13376,8 +13395,10 @@
       return {
         hasData: false,
         emoji: "",
-        sizePx: 38,
-        borderPx: 3,
+        ratio: 0,
+        pctText: "0%",
+        progress: 0,
+        trackColor: "#e2e8f0",
         ringColor: "#e2e8f0",
         bgColor: "#ffffff",
         textColor: "#0f172a",
@@ -13385,52 +13406,87 @@
       };
     }
 
-    const sportSet = new Set();
-    let totalUnits = 0;
-    let totalDistKm = 0;
+    // 종목별 합계 집계 (거리·실제운동시간)
+    const bySport = {};
+    let totalActualSec = 0;
     dayRecords.forEach((rec) => {
       const s = getRecordSportType(rec);
-      const dist = Number(rec && rec.distanceKm ? rec.distanceKm : 0) || 0;
-      sportSet.add(s);
-      totalDistKm += dist;
-      totalUnits += dist / getSportUnitDist_v43(s);
+      const dist = Math.max(0, Number(rec && rec.distanceKm ? rec.distanceKm : 0) || 0);
+      const sec = Math.max(0, Number(rec && rec.durationSec ? rec.durationSec : 0) || 0);
+      if (!bySport[s]) bySport[s] = { distKm: 0, sec: 0, targetKm: getSportTargetKm_v44(s) };
+      bySport[s].distKm += dist;
+      bySport[s].sec += sec;
+      totalActualSec += sec;
     });
 
-    const sports = Array.from(sportSet);
+    const sports = Object.keys(bySport);
     const isWalkOnlyCombo = sports.every((s) => s === "걷기" || s === "러닝머신 걷기");
     const isMultiNonWalk = sports.length >= 2 && !isWalkOnlyCombo;
 
-    // 1단위 이상부터 단계별 색상 진하기(t: 0.0 -> 1.0, 최대 5단계 기준 포화)
-    const intensitySteps = Math.floor(totalUnits);
-    const t = Math.max(0, Math.min(1, intensitySteps / 5));
-    const sizePx = Math.round(36 + Math.min(14, intensitySteps * 2.8));
-    const borderPx = Math.round(3 + Math.min(3, intensitySteps * 0.5));
+    let ratio = 0;
+    if (sports.length === 1) {
+      const only = bySport[sports[0]];
+      ratio = only.targetKm > 0 ? (only.distKm / only.targetKm) : 0;
+    } else if (isWalkOnlyCombo) {
+      // 걷기 + 러닝머신 걷기: 둘 다 8km=100% 기준
+      const walkDist = sports.reduce((acc, s) => acc + bySport[s].distKm, 0);
+      ratio = walkDist / 8.0;
+    } else {
+      // 두 가지 이상 운동: 실제운동시간합 ÷ 100% 환산시간합
+      // 각 종목 100% 환산시간 = 실제운동시간 × (종목 100% 기준거리 ÷ 실제거리)
+      let totalTargetSec = 0;
+      let validTimeSports = 0;
+      let distRatioSum = 0;
+      sports.forEach((s) => {
+        const b = bySport[s];
+        const r = b.targetKm > 0 ? (b.distKm / b.targetKm) : 0;
+        distRatioSum += r;
+        if (b.distKm > 0 && b.sec > 0) {
+          totalTargetSec += b.sec * (b.targetKm / b.distKm);
+          validTimeSports += 1;
+        }
+      });
+      if (validTimeSports > 0 && totalTargetSec > 0 && totalActualSec > 0) {
+        ratio = totalActualSec / totalTargetSec;
+      } else {
+        ratio = sports.length > 0 ? (distRatioSum / sports.length) : 0;
+      }
+    }
+
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const progress = clamped > 0 ? Math.max(0.04, clamped) : 0;
+    const t = clamped;
+    const pctText = `${Math.round(ratio * 100)}%`;
 
     if (isMultiNonWalk) {
-      // 두 가지 이상 운동(걷기+러닝머신걷기 조합 제외): 진한 노랑 + 👍
+      // 두 가지 이상 복합 운동(걷기+러닝머신걷기 제외): 진한 노랑 + 👍
       return {
         hasData: true,
         emoji: "👍",
-        sizePx,
-        borderPx,
+        ratio,
+        pctText,
+        progress,
+        trackColor: "#fef08a",
         ringColor: lerpRgbHex_v43("#facc15", "#a16207", t),
-        bgColor: lerpRgbHex_v43("#fef9c3", "#fde047", t * 0.85),
+        bgColor: lerpRgbHex_v43("#fefce8", "#fde047", t * 0.85),
         textColor: "#422006",
         modeLabel: "복합 운동"
       };
     }
 
     if (isWalkOnlyCombo) {
-      const hasTreadmill = sportSet.has("러닝머신 걷기") && !sportSet.has("걷기");
+      const hasTreadmillOnly = sports.length === 1 && sports[0] === "러닝머신 걷기";
       return {
         hasData: true,
-        emoji: hasTreadmill ? "🚶‍♂️" : "🚶",
-        sizePx,
-        borderPx,
+        emoji: hasTreadmillOnly ? "🚶‍♂️" : "🚶",
+        ratio,
+        pctText,
+        progress,
+        trackColor: "#e2e8f0",
         ringColor: lerpRgbHex_v43("#cbd5e1", "#475569", t),
-        bgColor: lerpRgbHex_v43("#f1f5f9", "#cbd5e1", t * 0.85),
+        bgColor: lerpRgbHex_v43("#f8fafc", "#cbd5e1", t * 0.8),
         textColor: "#0f172a",
-        modeLabel: hasTreadmill ? "러닝머신 걷기" : "걷기"
+        modeLabel: hasTreadmillOnly ? "러닝머신 걷기" : "걷기"
       };
     }
 
@@ -13439,23 +13495,27 @@
       return {
         hasData: true,
         emoji: onlySport === "러닝머신 달리기" ? "🏃‍♂️" : "🏃",
-        sizePx,
-        borderPx,
+        ratio,
+        pctText,
+        progress,
+        trackColor: "#fed7aa",
         ringColor: lerpRgbHex_v43("#fb923c", "#9a3412", t),
-        bgColor: lerpRgbHex_v43("#ffedd5", "#ea580c", t * 0.65),
+        bgColor: lerpRgbHex_v43("#fff7ed", "#ea580c", t * 0.65),
         textColor: t > 0.72 ? "#ffffff" : "#431407",
         modeLabel: onlySport
       };
     }
 
-    // 사이클: 연한주황 + 🚴 (5km 단위)
+    // 사이클: 연한주황 + 🚴 (60km=100%)
     return {
       hasData: true,
       emoji: "🚴",
-      sizePx,
-      borderPx,
+      ratio,
+      pctText,
+      progress,
+      trackColor: "#ffedd5",
       ringColor: lerpRgbHex_v43("#fdba74", "#c2410c", t),
-      bgColor: lerpRgbHex_v43("#fff7ed", "#fdba74", t * 0.75),
+      bgColor: lerpRgbHex_v43("#fffaf5", "#fdba74", t * 0.75),
       textColor: "#431407",
       modeLabel: "사이클"
     };
@@ -13473,6 +13533,7 @@
       box.innerHTML = `<div style="font-weight:900; color:#0f172a;">📅 ${Number(y)}년 ${Number(m)}월 ${Number(d)}일</div><div style="color:#64748b;">저장된 운동 기록이 없습니다.</div>`;
       return;
     }
+    const st = computeDayCircleStyle_v43(dayRecords);
     const rows = dayRecords.map((rec) => {
       const sp = getRecordSportType(rec);
       const ic = getRecordSportIcon(sp);
@@ -13481,7 +13542,7 @@
       const cal = Number(rec.calories || 0);
       return `<div class="monthly-detail-row"><span>${ic} ${sp}</span><span style="color:#0284c7;">${dist}km · ${dur} · ${cal}kcal</span></div>`;
     }).join("");
-    box.innerHTML = `<div style="font-weight:900; color:#0f172a;">📅 ${Number(y)}년 ${Number(m)}월 ${Number(d)}일 (${dayRecords.length}건)</div>${rows}`;
+    box.innerHTML = `<div style="font-weight:900; color:#0f172a;">📅 ${Number(y)}년 ${Number(m)}월 ${Number(d)}일 (${dayRecords.length}건 · 달성률 ${st.pctText})</div>${rows}`;
   }
 
   function renderMonthlyCalendar_v43() {
@@ -13507,6 +13568,9 @@
     const startWeekday = firstDay.getDay(); // 0=일
     const gridStart = new Date(monthlyCalYear_v43, monthlyCalMonth_v43, 1 - startWeekday);
 
+    const ringRadius = 19;
+    const ringCircumference = 2 * Math.PI * ringRadius;
+
     let cellsHtml = "";
     for (let i = 0; i < 42; i++) {
       const dt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
@@ -13520,13 +13584,23 @@
       const dayRecs = byDate[dateKey] || [];
       const st = computeDayCircleStyle_v43(dayRecs);
 
-      const ringStyle = `width:${st.sizePx}px;height:${st.sizePx}px;border:${st.borderPx}px solid ${st.ringColor};background:${st.bgColor};`;
+      const dashOffset = ringCircumference * (1 - st.progress);
+      const strokeW = st.hasData ? (3.5 + st.progress * 1.5).toFixed(1) : "3";
       const cls = `monthly-day-cell${isOther ? " other-month" : ""}${isToday ? " is-today" : ""}${isSelected ? " selected-day" : ""}`;
+      const progressCircle = st.hasData && st.progress > 0
+        ? `<circle cx="23" cy="23" r="${ringRadius}" fill="none" stroke="${st.ringColor}" stroke-width="${strokeW}" stroke-linecap="round" stroke-dasharray="${ringCircumference.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" />`
+        : "";
       cellsHtml += `
         <div class="${cls}" onclick="selectMonthlyCalendarDay('${dateKey}')">
-          <div class="monthly-day-ring" style="${ringStyle}">
-            <span class="monthly-day-num" style="color:${st.textColor};">${d}</span>
-            ${st.emoji ? `<span class="monthly-day-emoji">${st.emoji}</span>` : ""}
+          <div class="monthly-day-ring" style="background:${st.bgColor};">
+            <svg class="monthly-ring-svg" viewBox="0 0 46 46">
+              <circle cx="23" cy="23" r="${ringRadius}" fill="none" stroke="${st.trackColor}" stroke-width="3" />
+              ${progressCircle}
+            </svg>
+            <div class="monthly-ring-inner">
+              <span class="monthly-day-num" style="color:${st.textColor};">${d}</span>
+              ${st.emoji ? `<span class="monthly-day-emoji">${st.emoji}</span>` : ""}
+            </div>
           </div>
         </div>
       `;
