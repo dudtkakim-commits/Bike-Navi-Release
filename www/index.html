@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v42 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v43 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -140,7 +140,7 @@
       .idle-clock-pill { order: 2; margin-left: 2px; margin-right: auto; }
       .sensor-pills { order: 3; }
     }
-    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver42 & 시계 유지 */
+    /* 일반 스마트폰 화면 (<540px): 첫 줄 5등분 균일 배치 (GPS 정중앙), 둘째 줄 Ver43 & 시계 유지 */
     @media (max-width: 539px) {
       .top-row {
         display: grid;
@@ -607,11 +607,11 @@
     }
     .side-metric-card {
       width: 100%;
-      min-height: clamp(54px, 13.2vw, 68px);
+      min-height: clamp(60px, 14.5vw, 76px);
       background: var(--bg-glass);
       border: 1.3px solid var(--border-glass);
       border-radius: 11px;
-      padding: clamp(4px, 1vw, 6px) 5px;
+      padding: clamp(5px, 1.2vw, 7px) 6px;
       backdrop-filter: blur(3px);
       display: flex;
       flex-direction: column;
@@ -621,11 +621,12 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 0.9);
     }
     .side-metric-lbl {
-      font-size: clamp(11px, 2.9vw, 13px);
+      font-size: clamp(13.5px, 3.6vw, 15.5px);
       font-weight: 900;
-      color: #f1f5f9;
+      color: #f8fafc;
       white-space: nowrap;
-      line-height: 1.08;
+      line-height: 1.12;
+      letter-spacing: -0.3px;
     }
     .side-metric-val {
       font-size: clamp(22px, 6.2vw, 31px);
@@ -1836,6 +1837,196 @@
       color: #4ade80;
     }
 
+    .records-sport-item {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .records-sport-item:active {
+      transform: scale(0.98);
+    }
+    .records-sport-item.active-filter {
+      border: 1.8px solid #38bdf8;
+      background: rgba(14, 165, 233, 0.24);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+    }
+    /* [v43] 월별 운동기록 현황 캘린더 창 */
+    .monthly-cal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .monthly-cal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 22px;
+      padding: 18px 14px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .monthly-cal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .monthly-cal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.4px;
+    }
+    .monthly-cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .monthly-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .monthly-close-btn {
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      border-radius: 16px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    .monthly-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #64748b;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .monthly-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px 2px;
+      align-items: center;
+      justify-items: center;
+    }
+    .monthly-day-cell {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 2px 0;
+      position: relative;
+    }
+    .monthly-day-cell.other-month {
+      opacity: 0.34;
+    }
+    .monthly-day-cell.selected-day {
+      background: #f1f5f9;
+      box-shadow: inset 0 0 0 1.8px #334155;
+    }
+    .monthly-day-ring {
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      transition: transform 0.12s ease;
+      position: relative;
+    }
+    .monthly-day-num {
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #0f172a;
+    }
+    .monthly-day-emoji {
+      font-size: 12px;
+      line-height: 1.05;
+      margin-top: 1px;
+    }
+    .monthly-day-cell.is-today .monthly-day-num {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .monthly-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .monthly-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .monthly-legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+    }
+    .monthly-day-detail {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .monthly-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
     /* [v28] 메인화면 대기 중 운동모드 선택창 & 별도 블루투스 센서 설정창 */
     .workout-mode-bar {
       background: rgba(11, 17, 32, 0.92);
@@ -2116,7 +2307,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver42</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver43</span>
         <div id="dynamic-sensor-pills" class="dynamic-sensor-pills"></div>
       </div>
     </div>
@@ -2369,10 +2560,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v42) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v43) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v42</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v43</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2458,7 +2649,10 @@
 
   <div id="records-sync-bar" class="records-mini-sync-row">
     <span id="records-mini-sync-txt">☁️ 동기화: 메뉴에서 관리</span>
-    <button type="button" class="sync-mini-btn" onclick="closeRecordsView(); openMenuView();">⚙️ 메뉴에서 설정</button>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="sync-mini-btn" style="background:#0f766e; border-color:#2dd4bf; color:#f0fdfa;" onclick="openMonthlyRecordsView()">📅 월별</button>
+      <button type="button" class="sync-mini-btn" onclick="closeRecordsView(); openMenuView();">⚙️ 메뉴에서 설정</button>
+    </div>
   </div>
 
   <div id="records-total-summary" class="records-total-summary">
@@ -2537,7 +2731,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v42</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v43</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2691,7 +2885,7 @@
 <!-- [v28] 블루투스 센서 별도 설정 전용 창 -->
 <div id="view-ble-settings" class="full-overlay-view">
   <div class="view-header">
-    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v42</span></h2>
+    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v43</span></h2>
     <button class="close-view-btn" onclick="closeBleSettingsView()">닫기 ✕</button>
   </div>
   <div class="scroll-body">
@@ -2740,6 +2934,34 @@
   </div>
 </div>
 
+<!-- [v43] 월별 운동기록 현황 캘린더 창 -->
+<div id="view-monthly-records" class="monthly-cal-overlay" onclick="if(event.target===this) closeMonthlyRecordsView()">
+  <div class="monthly-cal-card">
+    <div class="monthly-cal-topbar">
+      <div id="monthly-cal-title" class="monthly-cal-title">12월 2026</div>
+      <div class="monthly-cal-nav">
+        <button type="button" class="monthly-nav-btn" aria-label="이전 달" onclick="changeMonthlyCalendarMonth(-1)">‹</button>
+        <button type="button" class="monthly-nav-btn" aria-label="다음 달" onclick="changeMonthlyCalendarMonth(1)">›</button>
+        <button type="button" class="monthly-close-btn" onclick="closeMonthlyRecordsView()">닫기 ✕</button>
+      </div>
+    </div>
+    <div class="monthly-weekdays">
+      <span style="color:#ef4444;">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:#2563eb;">토</span>
+    </div>
+    <div id="monthly-cal-grid" class="monthly-grid"></div>
+    <div class="monthly-legend">
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#ffffff;"></i>기록없음</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#cbd5e1;"></i>🚶걷기/러닝머신걷기(2km)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#ea580c;"></i>🏃달리기/러닝머신달리기(1km)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#fdba74;"></i>🚴사이클(5km)</span>
+      <span class="monthly-legend-item"><i class="monthly-legend-dot" style="background:#eab308;"></i>👍복합운동(걷기만 제외)</span>
+    </div>
+    <div id="monthly-day-detail" class="monthly-day-detail">
+      <div style="font-weight:800; color:#475569;">날짜 원을 터치하면 해당 일의 운동 내역이 표시됩니다.</div>
+    </div>
+  </div>
+</div>
+
 <!-- [v41] 메인화면 뒤로가기 종료 확인 팝업 -->
 <div id="modal-app-exit" class="app-update-modal" style="z-index: 99999;">
   <div class="app-update-card" style="max-width: 310px; text-align: center;">
@@ -2752,7 +2974,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v42";
+  const APP_VERSION = "v43";
   // =========================================================================
   // [v24] Firebase 무료 계정 / Cloud Firestore 동일 ID 다중 기기 자동 공유 설정
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에서 복사한 firebaseConfig 값을 붙여넣으면
@@ -7186,17 +7408,18 @@
   }
 
   const RECORD_SPORT_OPTIONS = [
+    { key: "전체", icon: "📊" },
     { key: "걷기", icon: "🚶" },
     { key: "달리기", icon: "🏃" },
     { key: "사이클", icon: "🚴" },
     { key: "러닝머신 걷기", icon: "🚶‍♂️" },
-    { key: "러닝머신 달리기", icon: "🏃‍♂️" },
-    { key: "기타", icon: "🏅" }
+    { key: "러닝머신 달리기", icon: "🏃‍♂️" }
   ];
+  let currentRecordSportFilter = "전체";
 
   function getRecordSportType(rec) {
     const val = rec && typeof rec.sportType === "string" ? rec.sportType.trim() : "";
-    return RECORD_SPORT_OPTIONS.some((o) => o.key === val) ? val : "사이클";
+    return (val !== "전체" && RECORD_SPORT_OPTIONS.some((o) => o.key === val)) ? val : "사이클";
   }
 
   function getRecordSportIcon(sportType) {
@@ -7210,7 +7433,7 @@
   }
 
   function buildSportSelectHtml(recId, currentSport) {
-    const opts = RECORD_SPORT_OPTIONS.map((o) =>
+    const opts = RECORD_SPORT_OPTIONS.filter((o) => o.key !== "전체").map((o) =>
       `<option value="${o.key}"${o.key === currentSport ? " selected" : ""}>${o.icon} ${o.key}</option>`
     ).join("");
     return `<select class="record-sport-select" onclick="event.stopPropagation()" onchange="changeRideRecordSport(${recId}, this.value, event)">${opts}</select>`;
@@ -8034,11 +8257,13 @@
         statsMap[sKey].sec += Number(r && r.durationSec ? r.durationSec : 0) || 0;
         statsMap[sKey].count += 1;
       });
+      statsMap["전체"] = { key: "전체", icon: "📊", distKm: totalDistKm, sec: totalSec, count: list.length };
       sportWrap.innerHTML = RECORD_SPORT_OPTIONS.map((opt) => {
         const st = statsMap[opt.key];
-        const cls = st.count > 0 ? "records-sport-item has-data" : "records-sport-item";
+        const isSelected = currentRecordSportFilter === opt.key;
+        const cls = `records-sport-item${st.count > 0 ? " has-data" : ""}${isSelected ? " active-filter" : ""}`;
         return `
-          <div class="${cls}">
+          <div class="${cls}" onclick="selectRecordSportFilter('${opt.key}')">
             <div class="records-sport-hdr"><span>${st.icon} ${st.key}</span><span class="records-sport-cnt">${st.count}회</span></div>
             <div class="records-sport-dist">${st.distKm.toFixed(2)} km</div>
             <div class="records-sport-time">${formatDuration(Math.round(st.sec))}</div>
@@ -8057,8 +8282,15 @@
       listEl.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:40px 10px;">저장된 주행 기록이 없습니다.<br><span style="font-size:12px; color:#94a3b8;">다른 폰의 기록을 불러오려면 상단 [🔄 동기화]를 눌러주세요.</span></div>`;
       return;
     }
+    const filteredRecords = (currentRecordSportFilter && currentRecordSportFilter !== "전체")
+      ? records.filter((rec) => getRecordSportType(rec) === currentRecordSportFilter)
+      : records;
+    if (filteredRecords.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:36px 10px;"><b>${currentRecordSportFilter}</b> 기록이 없습니다.<br><span style="font-size:12px; color:#94a3b8;">상단 [📊 전체] 버튼을 누르면 모든 기록이 표시됩니다.</span></div>`;
+      return;
+    }
     listEl.innerHTML = "";
-    records.forEach((rec) => {
+    filteredRecords.forEach((rec) => {
       const card = document.createElement("div");
       card.className = "record-item-card";
       const sportType = getRecordSportType(rec);
@@ -12778,6 +13010,11 @@
       if (typeof closeBleSettingsView === "function") closeBleSettingsView();
       return;
     }
+    // 3.5) 월별 운동기록 현황 창이 떠 있으면 먼저 닫기
+    if (isElVisible_v41("view-monthly-records")) {
+      if (typeof closeMonthlyRecordsView === "function") closeMonthlyRecordsView();
+      return;
+    }
     // 4) 주행 기록 화면: 리플레이 지도 전체화면 → 기록 상세 → 기록 목록 → 기록 화면 닫기
     if (isElVisible_v41("view-records")) {
       const replayWrap = document.getElementById("replay-map-wrapper");
@@ -13083,6 +13320,253 @@
       }
     });
   })();
+
+  // =========================================================================
+  // [v43] 주행기록 종목 필터링 + 월별 운동기록 현황 원형 그래프 캘린더
+  // =========================================================================
+  function selectRecordSportFilter(sportKey) {
+    currentRecordSportFilter = sportKey || "전체";
+    renderRecordListItems();
+  }
+
+  let monthlyCalYear_v43 = new Date().getFullYear();
+  let monthlyCalMonth_v43 = new Date().getMonth(); // 0-indexed
+  let monthlySelectedDateKey_v43 = "";
+
+  function parseRecordDateKey_v43(rec) {
+    if (rec && typeof rec.date === "string") {
+      // "YYYY-MM-DD ...", "YYYY. M. D. ...", "YYYY/MM/DD ..." 모두 지원
+      const m = rec.date.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+      if (m) {
+        const y = Number(m[1]);
+        const mo = Number(m[2]);
+        const d = Number(m[3]);
+        if (y >= 2000 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+      }
+    }
+    if (rec && rec.id && Number(rec.id) > 1000000000000) {
+      const dt = new Date(Number(rec.id));
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    return "";
+  }
+
+  function lerpRgbHex_v43(hexA, hexB, t) {
+    const c = Math.max(0, Math.min(1, t));
+    const a = parseInt(hexA.slice(1), 16);
+    const b = parseInt(hexB.slice(1), 16);
+    const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+    const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+    const r = Math.round(ar + (br - ar) * c);
+    const g = Math.round(ag + (bg - ag) * c);
+    const bl = Math.round(ab + (bb - ab) * c);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  function getSportUnitDist_v43(sportType) {
+    if (sportType === "달리기" || sportType === "러닝머신 달리기") return 1.0;
+    if (sportType === "사이클") return 5.0;
+    return 2.0; // 걷기, 러닝머신 걷기
+  }
+
+  function computeDayCircleStyle_v43(dayRecords) {
+    if (!dayRecords || dayRecords.length === 0) {
+      return {
+        hasData: false,
+        emoji: "",
+        sizePx: 38,
+        borderPx: 3,
+        ringColor: "#e2e8f0",
+        bgColor: "#ffffff",
+        textColor: "#0f172a",
+        modeLabel: "기록 없음"
+      };
+    }
+
+    const sportSet = new Set();
+    let totalUnits = 0;
+    let totalDistKm = 0;
+    dayRecords.forEach((rec) => {
+      const s = getRecordSportType(rec);
+      const dist = Number(rec && rec.distanceKm ? rec.distanceKm : 0) || 0;
+      sportSet.add(s);
+      totalDistKm += dist;
+      totalUnits += dist / getSportUnitDist_v43(s);
+    });
+
+    const sports = Array.from(sportSet);
+    const isWalkOnlyCombo = sports.every((s) => s === "걷기" || s === "러닝머신 걷기");
+    const isMultiNonWalk = sports.length >= 2 && !isWalkOnlyCombo;
+
+    // 1단위 이상부터 단계별 색상 진하기(t: 0.0 -> 1.0, 최대 5단계 기준 포화)
+    const intensitySteps = Math.floor(totalUnits);
+    const t = Math.max(0, Math.min(1, intensitySteps / 5));
+    const sizePx = Math.round(36 + Math.min(14, intensitySteps * 2.8));
+    const borderPx = Math.round(3 + Math.min(3, intensitySteps * 0.5));
+
+    if (isMultiNonWalk) {
+      // 두 가지 이상 운동(걷기+러닝머신걷기 조합 제외): 진한 노랑 + 👍
+      return {
+        hasData: true,
+        emoji: "👍",
+        sizePx,
+        borderPx,
+        ringColor: lerpRgbHex_v43("#facc15", "#a16207", t),
+        bgColor: lerpRgbHex_v43("#fef9c3", "#fde047", t * 0.85),
+        textColor: "#422006",
+        modeLabel: "복합 운동"
+      };
+    }
+
+    if (isWalkOnlyCombo) {
+      const hasTreadmill = sportSet.has("러닝머신 걷기") && !sportSet.has("걷기");
+      return {
+        hasData: true,
+        emoji: hasTreadmill ? "🚶‍♂️" : "🚶",
+        sizePx,
+        borderPx,
+        ringColor: lerpRgbHex_v43("#cbd5e1", "#475569", t),
+        bgColor: lerpRgbHex_v43("#f1f5f9", "#cbd5e1", t * 0.85),
+        textColor: "#0f172a",
+        modeLabel: hasTreadmill ? "러닝머신 걷기" : "걷기"
+      };
+    }
+
+    const onlySport = sports[0];
+    if (onlySport === "달리기" || onlySport === "러닝머신 달리기") {
+      return {
+        hasData: true,
+        emoji: onlySport === "러닝머신 달리기" ? "🏃‍♂️" : "🏃",
+        sizePx,
+        borderPx,
+        ringColor: lerpRgbHex_v43("#fb923c", "#9a3412", t),
+        bgColor: lerpRgbHex_v43("#ffedd5", "#ea580c", t * 0.65),
+        textColor: t > 0.72 ? "#ffffff" : "#431407",
+        modeLabel: onlySport
+      };
+    }
+
+    // 사이클: 연한주황 + 🚴 (5km 단위)
+    return {
+      hasData: true,
+      emoji: "🚴",
+      sizePx,
+      borderPx,
+      ringColor: lerpRgbHex_v43("#fdba74", "#c2410c", t),
+      bgColor: lerpRgbHex_v43("#fff7ed", "#fdba74", t * 0.75),
+      textColor: "#431407",
+      modeLabel: "사이클"
+    };
+  }
+
+  function renderMonthlyDayDetail_v43(dateKey, dayRecords) {
+    const box = document.getElementById("monthly-day-detail");
+    if (!box) return;
+    if (!dateKey) {
+      box.innerHTML = `<div style="font-weight:800; color:#475569;">날짜 원을 터치하면 해당 일의 운동 내역이 표시됩니다.</div>`;
+      return;
+    }
+    const [y, m, d] = dateKey.split("-");
+    if (!dayRecords || dayRecords.length === 0) {
+      box.innerHTML = `<div style="font-weight:900; color:#0f172a;">📅 ${Number(y)}년 ${Number(m)}월 ${Number(d)}일</div><div style="color:#64748b;">저장된 운동 기록이 없습니다.</div>`;
+      return;
+    }
+    const rows = dayRecords.map((rec) => {
+      const sp = getRecordSportType(rec);
+      const ic = getRecordSportIcon(sp);
+      const dist = Number(rec.distanceKm || 0).toFixed(2);
+      const dur = formatDuration(Math.round(Number(rec.durationSec || 0)));
+      const cal = Number(rec.calories || 0);
+      return `<div class="monthly-detail-row"><span>${ic} ${sp}</span><span style="color:#0284c7;">${dist}km · ${dur} · ${cal}kcal</span></div>`;
+    }).join("");
+    box.innerHTML = `<div style="font-weight:900; color:#0f172a;">📅 ${Number(y)}년 ${Number(m)}월 ${Number(d)}일 (${dayRecords.length}건)</div>${rows}`;
+  }
+
+  function renderMonthlyCalendar_v43() {
+    const titleEl = document.getElementById("monthly-cal-title");
+    const gridEl = document.getElementById("monthly-cal-grid");
+    if (!titleEl || !gridEl) return;
+
+    titleEl.textContent = `${monthlyCalMonth_v43 + 1}월 ${monthlyCalYear_v43}`;
+
+    const records = getSavedRecords();
+    const byDate = {};
+    records.forEach((rec) => {
+      const key = parseRecordDateKey_v43(rec);
+      if (!key) return;
+      if (!byDate[key]) byDate[key] = [];
+      byDate[key].push(rec);
+    });
+
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+    const firstDay = new Date(monthlyCalYear_v43, monthlyCalMonth_v43, 1);
+    const startWeekday = firstDay.getDay(); // 0=일
+    const gridStart = new Date(monthlyCalYear_v43, monthlyCalMonth_v43, 1 - startWeekday);
+
+    let cellsHtml = "";
+    for (let i = 0; i < 42; i++) {
+      const dt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      const y = dt.getFullYear();
+      const mo = dt.getMonth();
+      const d = dt.getDate();
+      const dateKey = `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const isOther = mo !== monthlyCalMonth_v43;
+      const isToday = dateKey === todayKey;
+      const isSelected = dateKey === monthlySelectedDateKey_v43;
+      const dayRecs = byDate[dateKey] || [];
+      const st = computeDayCircleStyle_v43(dayRecs);
+
+      const ringStyle = `width:${st.sizePx}px;height:${st.sizePx}px;border:${st.borderPx}px solid ${st.ringColor};background:${st.bgColor};`;
+      const cls = `monthly-day-cell${isOther ? " other-month" : ""}${isToday ? " is-today" : ""}${isSelected ? " selected-day" : ""}`;
+      cellsHtml += `
+        <div class="${cls}" onclick="selectMonthlyCalendarDay('${dateKey}')">
+          <div class="monthly-day-ring" style="${ringStyle}">
+            <span class="monthly-day-num" style="color:${st.textColor};">${d}</span>
+            ${st.emoji ? `<span class="monthly-day-emoji">${st.emoji}</span>` : ""}
+          </div>
+        </div>
+      `;
+    }
+    gridEl.innerHTML = cellsHtml;
+
+    if (monthlySelectedDateKey_v43) {
+      renderMonthlyDayDetail_v43(monthlySelectedDateKey_v43, byDate[monthlySelectedDateKey_v43] || []);
+    } else {
+      renderMonthlyDayDetail_v43("", []);
+    }
+  }
+
+  function selectMonthlyCalendarDay(dateKey) {
+    monthlySelectedDateKey_v43 = dateKey;
+    renderMonthlyCalendar_v43();
+  }
+
+  function openMonthlyRecordsView() {
+    const now = new Date();
+    monthlyCalYear_v43 = now.getFullYear();
+    monthlyCalMonth_v43 = now.getMonth();
+    monthlySelectedDateKey_v43 = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const overlay = document.getElementById("view-monthly-records");
+    if (overlay) overlay.style.display = "flex";
+    renderMonthlyCalendar_v43();
+  }
+
+  function closeMonthlyRecordsView() {
+    const overlay = document.getElementById("view-monthly-records");
+    if (overlay) overlay.style.display = "none";
+  }
+
+  function changeMonthlyCalendarMonth(delta) {
+    const next = new Date(monthlyCalYear_v43, monthlyCalMonth_v43 + delta, 1);
+    monthlyCalYear_v43 = next.getFullYear();
+    monthlyCalMonth_v43 = next.getMonth();
+    monthlySelectedDateKey_v43 = "";
+    renderMonthlyCalendar_v43();
+  }
 
 </script>
 </body>
