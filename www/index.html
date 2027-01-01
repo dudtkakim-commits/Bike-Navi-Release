@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v44 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v45 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -542,7 +542,7 @@
 
     /* 4. 우측 플로팅 지도 조작 버튼 (맨 위 나침반 -> + -> - -> 중앙고정 -> 폰위기준 -> 자전거길 -> 위성지도) */
     .map-side-controls {
-      position: absolute; right: clamp(8px, 2.2vw, 14px); top: 18%;
+      position: absolute; right: clamp(8px, 2.2vw, 14px); top: 13%;
       z-index: 25; display: flex; flex-direction: column; gap: 5px;
     }
     .compass-side-card {
@@ -585,9 +585,9 @@
 
     /* 5. 하단 투명 헬스데이터 오버레이 창 + 운동시간 바로 위 현재속도·이동거리(세로배치·2배확대) + 맨밑 경사도 바 */
     .hud-bottom {
-      position: absolute; bottom: max(6px, env(safe-area-inset-bottom));
+      position: absolute; bottom: max(10px, env(safe-area-inset-bottom));
       left: clamp(8px, 2.2vw, 14px); right: clamp(8px, 2.2vw, 14px);
-      z-index: 30; display: flex; flex-direction: column; gap: clamp(3px, 0.9vw, 5px); pointer-events: none;
+      z-index: 30; display: flex; flex-direction: column; gap: clamp(4px, 1vw, 6px); pointer-events: none;
     }
     /* 운동시간 바로 위에 현재속도(위) · 이동거리(아래) 세로 배치 (가로·세로 현재대비 100% 확대 = 2배) */
     .status-strip {
@@ -751,16 +751,16 @@
     .btn-finish { background: rgba(30, 41, 59, 0.50); border: 1.2px solid var(--border-glass); color: #ffffff; }
     .btn-records { background: rgba(2, 132, 199, 0.58); border: 1.2px solid #7dd3fc; color: #ffffff; }
 
-    /* 맨밑 경사도 포함 전체 거리 내비게이션 바 */
+    /* 맨밑 경사도 포함 전체 거리 내비게이션 바 (v45: 크기 및 경사도 텍스트 확대) */
     .elevation-nav-bar {
-      background: rgba(11, 17, 32, 0.62);
-      border: 1.2px solid var(--border-glass);
-      border-radius: 12px;
-      padding: 6px 8px 6px 8px;
+      background: rgba(11, 17, 32, 0.68);
+      border: 1.3px solid var(--border-glass);
+      border-radius: 13px;
+      padding: 9px 11px 9px 11px;
       backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       pointer-events: auto;
       cursor: pointer;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 1);
@@ -770,40 +770,40 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      row-gap: 3px;
+      row-gap: 4px;
       flex-wrap: wrap;
     }
     .elev-grade-readout {
-      font-size: clamp(15px, 4.2vw, 18.5px);
+      font-size: clamp(20px, 5.6vw, 25px);
       font-weight: 900;
       color: #ffffff;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      letter-spacing: -0.3px;
+      gap: 6px;
+      letter-spacing: -0.4px;
       line-height: 1.15;
     }
     .elev-legend {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: clamp(10.5px, 2.8vw, 12px);
+      gap: 7px;
+      font-size: clamp(11.5px, 3vw, 13px);
       font-weight: 800;
       color: #e2e8f0;
       white-space: nowrap;
     }
     .leg-item { display: inline-flex; align-items: center; gap: 3px; }
-    .leg-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
     .elev-chart-box {
       position: relative;
       width: 100%;
-      height: clamp(26px, 6.8vw, 34px);
-      background: rgba(15, 23, 42, 0.55);
-      border-radius: 7px;
+      height: clamp(42px, 11vw, 56px);
+      background: rgba(15, 23, 42, 0.58);
+      border-radius: 8px;
       overflow: visible;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       touch-action: none;
     }
     #elev-svg {
@@ -832,8 +832,8 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 13px;
-      height: 13px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #38bdf8;
       border: 2.5px solid #ffffff;
@@ -842,10 +842,10 @@
     .elev-dist-axis {
       display: flex;
       justify-content: space-between;
-      font-size: 9.5px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #cbd5e1;
-      line-height: 1;
+      line-height: 1.1;
     }
 
     /* 6. 전용 전체화면 창 */
@@ -2579,10 +2579,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v44) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v45) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v44</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v45</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2695,9 +2695,11 @@
   <div id="record-detail-container" class="scroll-body" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <div id="detail-date-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:14px; font-weight:800; color:#38bdf8;"></div>
-      <div style="display:flex; gap:6px;">
-        <button id="btn-export-detail-csv" class="glass-pill active" style="padding:5px 10px; background:#0284c7;">📥 CSV</button>
-        <button id="btn-delete-detail" class="glass-pill" style="padding:5px 10px; border-color:#ef4444; color:#fca5a5;">🗑 삭제</button>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; position:relative; z-index:2;">
+        <button id="btn-guide-detail-gpx" type="button" class="glass-pill active" style="padding:6px 10px; background:#059669; border-color:#34d399; color:#ffffff;">🧭 경로안내</button>
+        <button id="btn-export-detail-gpx" type="button" class="glass-pill active" style="padding:6px 10px; background:#4f46e5; border-color:#818cf8; color:#ffffff;">🗺️ GPX 저장</button>
+        <button id="btn-export-detail-csv" type="button" class="glass-pill active" style="padding:6px 10px; background:#0284c7; border-color:#38bdf8; color:#ffffff;">📥 CSV 저장</button>
+        <button id="btn-delete-detail" type="button" class="glass-pill" style="padding:6px 10px; border-color:#ef4444; color:#fca5a5;">🗑 삭제</button>
       </div>
     </div>
 
@@ -2750,7 +2752,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v44</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v45</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2904,7 +2906,7 @@
 <!-- [v28] 블루투스 센서 별도 설정 전용 창 -->
 <div id="view-ble-settings" class="full-overlay-view">
   <div class="view-header">
-    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v44</span></h2>
+    <h2>📡 블루투스 센서 설정 <span class="ver-badge">v45</span></h2>
     <button class="close-view-btn" onclick="closeBleSettingsView()">닫기 ✕</button>
   </div>
   <div class="scroll-body">
@@ -2993,7 +2995,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v44";
+  const APP_VERSION = "v45";
   // =========================================================================
   // [v24] Firebase 무료 계정 / Cloud Firestore 동일 ID 다중 기기 자동 공유 설정
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에서 복사한 firebaseConfig 값을 붙여넣으면
@@ -3134,15 +3136,44 @@
     setTimeout(() => { updateRiderAnchorPosition(true); if (mainMap) mainMap.relayout(); }, 150);
   });
 
-  // 음성 안내(TTS) — 외부 음악재생 방해 방지를 위해 터치 시 무음 TTS 호출 제거
+  // [v45] 음성 안내(TTS) — Android APK 네이티브 TextToSpeech 최우선 + 웹 브라우저 Web Speech API 폴백
   let ttsUnlocked = false;
   function speakKoreanAlert(text) {
+    const cleanText = String(text || "").trim();
+    if (!cleanText) return;
+    try {
+      if (
+        typeof isCapacitorPluginReady_v41 === "function" &&
+        isCapacitorPluginReady_v41("BikeNaviNative") &&
+        window.Capacitor &&
+        window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.BikeNaviNative &&
+        typeof window.Capacitor.Plugins.BikeNaviNative.speak === "function"
+      ) {
+        Promise.resolve(
+          window.Capacitor.Plugins.BikeNaviNative.speak({ text: cleanText, rate: 1.05, pitch: 1.0 })
+        ).catch(() => {
+          try { speakKoreanWebFallback_v45(cleanText); } catch (_) {}
+        });
+        return;
+      }
+    } catch (_) {}
+    speakKoreanWebFallback_v45(cleanText);
+  }
+
+  function speakKoreanWebFallback_v45(cleanText) {
     try {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
+      const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = "ko-KR";
       utter.rate = 1.05;
+      utter.pitch = 1.0;
+      const voices = typeof window.speechSynthesis.getVoices === "function" ? window.speechSynthesis.getVoices() : [];
+      if (Array.isArray(voices) && voices.length > 0) {
+        const koVoice = voices.find((v) => v && v.lang && v.lang.toLowerCase().startsWith("ko"));
+        if (koVoice) utter.voice = koVoice;
+      }
       window.speechSynthesis.speak(utter);
     } catch (_) {}
   }
@@ -3489,7 +3520,7 @@
       const rect = hrCard.getBoundingClientRect();
       if (!rect || rect.top <= 120) return;
 
-      const anchorPx = Math.max(Math.round(vh * 0.35), Math.min(Math.round(vh * 0.78), Math.round(rect.top - 26)));
+      const anchorPx = Math.max(Math.round(vh * 0.30), Math.min(Math.round(vh * 0.74), Math.round(rect.top - 34)));
       if (!forceRelayout && Math.abs(anchorPx - lastRiderAnchorPx) < 2) return;
       lastRiderAnchorPx = anchorPx;
 
@@ -5596,32 +5627,40 @@
     return { icon: "⬆️", label: "직진" };
   }
 
-  // 충분한 전·후방 구간(최소 12m) 방위각 차이로 교차로 실제 회전 각도 계산
-  function computeTurnAngleAtVertex(pts, idx, minSpanM = 12) {
+  // [v45] 누적 경로 거리 기반 전·후방 구간(기본 22m) 방위각 차이로 교차로 실제 회전 각도 계산
+  function computeTurnAngleAtVertex(pts, idx, minSpanM = 22, cumM = null) {
     if (!pts || idx <= 0 || idx >= pts.length - 1) return 0;
     const curLat = pts[idx].getLat(), curLng = pts[idx].getLng();
 
     let backIdx = idx - 1;
-    let backDistM = haversineKm(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng) * 1000;
+    let backDistM = cumM
+      ? (cumM[idx] - cumM[backIdx])
+      : haversineKm(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng) * 1000;
     while (backIdx > 0 && backDistM < minSpanM) {
       backIdx--;
-      backDistM = haversineKm(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng) * 1000;
+      backDistM = cumM
+        ? (cumM[idx] - cumM[backIdx])
+        : haversineKm(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng) * 1000;
     }
 
     let fwdIdx = idx + 1;
-    let fwdDistM = haversineKm(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng()) * 1000;
+    let fwdDistM = cumM
+      ? (cumM[fwdIdx] - cumM[idx])
+      : haversineKm(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng()) * 1000;
     while (fwdIdx < pts.length - 1 && fwdDistM < minSpanM) {
       fwdIdx++;
-      fwdDistM = haversineKm(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng()) * 1000;
+      fwdDistM = cumM
+        ? (cumM[fwdIdx] - cumM[idx])
+        : haversineKm(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng()) * 1000;
     }
 
-    if (backDistM < 2 || fwdDistM < 2) return 0;
+    if (backDistM < 3 || fwdDistM < 3) return 0;
     const b1 = calculateBearing(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng);
     const b2 = calculateBearing(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng());
     return ((b2 - b1 + 540) % 360) - 180;
   }
 
-  // GPX 좌표에서 카카오맵 스타일 회전 안내 지점 추출
+  // [v45] GPX 좌표에서 교차로 클러스터 피크 + 진입/탈출 순(Net) 방위각 변화로 좌·우회전 정확 추출
   function extractTurnsFromGeometry(pathCoords, destName) {
     const steps = [];
     if (!pathCoords || pathCoords.length < 2) return steps;
@@ -5636,34 +5675,95 @@
     }
     cleanPts.push(pathCoords[pathCoords.length - 1]);
 
-    let accDistM = 0;
-    for (let i = 1; i < cleanPts.length - 1; i++) {
-      const p0 = cleanPts[i - 1], p1 = cleanPts[i];
-      accDistM += haversineKm(p0.getLat(), p0.getLng(), p1.getLat(), p1.getLng()) * 1000;
-      const turnAngle = computeTurnAngleAtVertex(cleanPts, i, 12);
+    const cumM = [0];
+    for (let i = 1; i < cleanPts.length; i++) {
+      cumM.push(cumM[i - 1] + haversineKm(
+        cleanPts[i - 1].getLat(), cleanPts[i - 1].getLng(),
+        cleanPts[i].getLat(), cleanPts[i].getLng()
+      ) * 1000);
+    }
 
-      if (Math.abs(turnAngle) > 25) {
-        const turnInfo = classifyTurnFromSignedAngle(turnAngle);
-        if (steps.length > 0) {
-          const prevStep = steps[steps.length - 1];
-          if (haversineKm(prevStep.lat, prevStep.lng, p1.getLat(), p1.getLng()) * 1000 < 28) continue;
-        }
-        steps.push({
-          lat: p1.getLat(),
-          lng: p1.getLng(),
-          icon: turnInfo.icon,
-          label: turnInfo.label,
-          actionText: turnInfo.label,
-          roadName: "",
-          stepDistM: Math.round(accDistM)
-        });
-        accDistM = 0;
+    // 1) 후보 회전 정점 수집 (22m 전·후방 방위각 차이)
+    const candidates = [];
+    for (let i = 1; i < cleanPts.length - 1; i++) {
+      const ang = computeTurnAngleAtVertex(cleanPts, i, 22, cumM);
+      if (Math.abs(ang) >= 28) {
+        candidates.push({ idx: i, distM: cumM[i], angle: ang });
       }
     }
 
-    const prevLast = cleanPts[cleanPts.length - 2];
+    // 2) 근접 후보(38m 이내)를 하나의 교차로 클러스터로 병합 후 진입→탈출 순 회전각 계산
+    const clusters = [];
+    for (let c = 0; c < candidates.length; c++) {
+      const cand = candidates[c];
+      if (clusters.length === 0 || (cand.distM - clusters[clusters.length - 1].endDistM) > 38) {
+        clusters.push({
+          startIdx: cand.idx,
+          endIdx: cand.idx,
+          endDistM: cand.distM,
+          peakIdx: cand.idx,
+          peakAngle: cand.angle
+        });
+      } else {
+        const cl = clusters[clusters.length - 1];
+        cl.endIdx = cand.idx;
+        cl.endDistM = cand.distM;
+        if (Math.abs(cand.angle) > Math.abs(cl.peakAngle)) {
+          cl.peakIdx = cand.idx;
+          cl.peakAngle = cand.angle;
+        }
+      }
+    }
+
+    let prevStepCumM = 0;
+    for (let k = 0; k < clusters.length; k++) {
+      const cl = clusters[k];
+      // 진입 직선 벡터 (클러스터 시작점 기준 25m 전 -> 시작점)
+      let inStart = cl.startIdx;
+      while (inStart > 0 && (cumM[cl.startIdx] - cumM[inStart]) < 25) inStart--;
+      let inEnd = cl.startIdx;
+      if (inStart === inEnd && inEnd < cleanPts.length - 1) inEnd++;
+
+      // 탈출 직선 벡터 (클러스터 끝점 -> 끝점 기준 25m 후)
+      let outStart = cl.endIdx;
+      let outEnd = cl.endIdx;
+      while (outEnd < cleanPts.length - 1 && (cumM[outEnd] - cumM[cl.endIdx]) < 25) outEnd++;
+      if (outStart === outEnd && outStart > 0) outStart--;
+
+      const bIn = calculateBearing(
+        cleanPts[inStart].getLat(), cleanPts[inStart].getLng(),
+        cleanPts[inEnd].getLat(), cleanPts[inEnd].getLng()
+      );
+      const bOut = calculateBearing(
+        cleanPts[outStart].getLat(), cleanPts[outStart].getLng(),
+        cleanPts[outEnd].getLat(), cleanPts[outEnd].getLng()
+      );
+      const netAngle = ((bOut - bIn + 540) % 360) - 180;
+
+      // 단순 S자 차선 변경/횡단보도 꺾임 노이즈(순 회전각 22도 미만)는 제외
+      if (Math.abs(netAngle) < 22 && Math.abs(cl.peakAngle) < 55) continue;
+
+      const finalAngle = Math.abs(netAngle) >= 22 ? netAngle : cl.peakAngle;
+      const turnInfo = classifyTurnFromSignedAngle(finalAngle);
+      const pt = cleanPts[cl.peakIdx];
+      const stepCumM = cumM[cl.peakIdx];
+
+      if (steps.length > 0 && (stepCumM - prevStepCumM) < 28) continue;
+
+      steps.push({
+        lat: pt.getLat(),
+        lng: pt.getLng(),
+        icon: turnInfo.icon,
+        label: turnInfo.label,
+        actionText: turnInfo.label,
+        roadName: "",
+        stepDistM: Math.max(0, Math.round(stepCumM - prevStepCumM))
+      });
+      prevStepCumM = stepCumM;
+    }
+
     const last = cleanPts[cleanPts.length - 1];
-    accDistM += haversineKm(prevLast.getLat(), prevLast.getLng(), last.getLat(), last.getLng()) * 1000;
+    const totalM = cumM[cumM.length - 1] || 0;
     steps.push({
       lat: last.getLat(),
       lng: last.getLng(),
@@ -5671,7 +5771,7 @@
       label: destName || "목적지 도착",
       actionText: "목적지 도착",
       roadName: "",
-      stepDistM: Math.round(accDistM)
+      stepDistM: Math.max(0, Math.round(totalM - prevStepCumM))
     });
     return steps;
   }
@@ -5997,7 +6097,13 @@
     if (upcoming.length >= 2) {
       if (t2Icon) t2Icon.innerHTML = getKakaoTurnSvg(upcoming[1].icon || "➡️", 18);
       if (t2Name) t2Name.textContent = upcoming[1].label || "직진";
-      if (t2Dist) t2Dist.textContent = formatShortDist(upcoming[1].distM);
+      let turn2FromTurn1M;
+      if (typeof upcoming[0].routeDistKm === "number" && typeof upcoming[1].routeDistKm === "number") {
+        turn2FromTurn1M = Math.max(0, (upcoming[1].routeDistKm - upcoming[0].routeDistKm) * 1000);
+      } else {
+        turn2FromTurn1M = Math.max(0, upcoming[1].distM - upcoming[0].distM);
+      }
+      if (t2Dist) t2Dist.textContent = formatShortDist(turn2FromTurn1M);
     } else {
       if (t2Icon) t2Icon.innerHTML = getKakaoTurnSvg("🏁", 18);
       if (t2Name) t2Name.textContent = "최종 목적지 도착";
@@ -6155,7 +6261,10 @@
 
     let cumKm = 0;
     let bestTraveledKm = 0;
-    let minDistM = Infinity;
+    let bestScore = Infinity;
+    let bestRawDistM = Infinity;
+    let bestIdx = lastRouteProgressIdx || 0;
+    const hasHeading = typeof currentHeading === "number" && !isNaN(currentHeading) && (isWorkoutActive || currentSpeedKmh >= 3);
 
     for (let i = 0; i < routePathCoords.length - 1; i++) {
       const p0 = routePathCoords[i], p1 = routePathCoords[i + 1];
@@ -6167,13 +6276,29 @@
       const t = lenSq > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq)) : 0;
       const distM = Math.hypot(ax + t * dx, ay + t * dy);
 
-      if (distM < minDistM) {
-        minDistM = distM;
+      // [v45] 왕복/교차 경로에서 역방향 구간으로 튀어 좌·우회전이 반전되는 현상 방지
+      let score = distM;
+      if (hasHeading && segKm >= 0.002) {
+        const segBearing = calculateBearing(p0.getLat(), p0.getLng(), p1.getLat(), p1.getLng());
+        const diff = Math.abs(((segBearing - currentHeading + 540) % 360) - 180);
+        if (diff > 115) score += 35;
+      }
+      if (lastRouteProgressIdx > 0 && i < lastRouteProgressIdx - 5) {
+        score += 12;
+      }
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestRawDistM = distM;
         bestTraveledKm = cumKm + segKm * t;
+        bestIdx = i;
       }
       cumKm += segKm;
     }
 
+    if (bestRawDistM <= 45) {
+      lastRouteProgressIdx = bestIdx;
+    }
     return Math.max(0, Math.min(routeTotalDistKm, bestTraveledKm));
   }
 
@@ -8648,7 +8773,12 @@
       <div class="detail-box"><div class="lbl">기록 포인트</div><div class="val">${pts.length} 개</div></div>
     `;
 
-    document.getElementById("btn-export-detail-csv").onclick = () => exportSingleRecordCSV(rec);
+    const btnCsv = document.getElementById("btn-export-detail-csv");
+    if (btnCsv) btnCsv.onclick = (e) => { if (e) e.stopPropagation(); exportSingleRecordCSV(rec); };
+    const btnGpxExport = document.getElementById("btn-export-detail-gpx");
+    if (btnGpxExport) btnGpxExport.onclick = (e) => { if (e) e.stopPropagation(); exportSingleRecordGPX(rec); };
+    const btnGpxGuide = document.getElementById("btn-guide-detail-gpx");
+    if (btnGpxGuide) btnGpxGuide.onclick = (e) => { if (e) e.stopPropagation(); startNavigationFromRecord(rec); };
     document.getElementById("btn-delete-detail").onclick = () => {
       if (!confirm("이 주행 기록을 삭제할까요?")) return;
       addDeletedRecordId(rec.id);
@@ -8751,15 +8881,159 @@
     setTimeout(() => { if (replayMap) replayMap.relayout(); }, 100);
   }
 
+  // [v45] Android APK(Downloads 네이티브 저장) + 웹 브라우저 호환 파일 저장 공용 헬퍼
+  async function saveTextFilePortable_v45(filename, content, mimeType = "text/plain;charset=utf-8") {
+    const safeName = String(filename || "bikenavi_export.txt").replace(/[\\/:*?"<>|]/g, "-");
+    try {
+      if (
+        typeof isCapacitorPluginReady_v41 === "function" &&
+        isCapacitorPluginReady_v41("BikeNaviNative") &&
+        window.Capacitor &&
+        window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.BikeNaviNative &&
+        typeof window.Capacitor.Plugins.BikeNaviNative.saveTextFile === "function"
+      ) {
+        const res = await window.Capacitor.Plugins.BikeNaviNative.saveTextFile({
+          filename: safeName,
+          content: String(content || ""),
+          mimeType
+        });
+        if (res && res.saved) {
+          alert(`다운로드(Downloads) 폴더에 저장되었습니다.\n파일명: ${res.displayName || safeName}`);
+          return true;
+        }
+      }
+    } catch (err) {
+      console.warn("Native saveTextFile fallback:", err);
+    }
+
+    try {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeName;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { document.body.removeChild(a); } catch (_) {}
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, 4000);
+      return true;
+    } catch (err) {
+      alert("파일 저장 중 오류가 발생했습니다. 최신 APK로 빌드 후 다시 시도해 주세요.");
+      return false;
+    }
+  }
+
+  function escapeXmlText_v45(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function getValidRecordTrackPts_v45(rec) {
+    const raw = Array.isArray(rec && rec.track) ? rec.track : [];
+    return raw.filter((p) => p && typeof p.lat === "number" && typeof p.lng === "number" && !isNaN(p.lat) && !isNaN(p.lng) && (p.lat !== 0 || p.lng !== 0));
+  }
+
+  function buildGpxXmlFromRecord_v45(rec) {
+    const pts = getValidRecordTrackPts_v45(rec);
+    const sportLabel = (rec && rec.sport) ? rec.sport : "주행기록";
+    const dateLabel = (rec && rec.date) ? rec.date : "";
+    const courseTitle = `${sportLabel} ${dateLabel}`.trim();
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gpx version="1.1" creator="My Bike Navi Pro v45" xmlns="http://www.topografix.com/GPX/1/1">',
+      "  <metadata>",
+      `    <name>${escapeXmlText_v45(courseTitle)}</name>`,
+      "  </metadata>",
+      "  <trk>",
+      `    <name>${escapeXmlText_v45(courseTitle)}</name>`,
+      "    <trkseg>"
+    ];
+    pts.forEach((p) => {
+      const eleTag = (typeof p.alt === "number" && !isNaN(p.alt)) ? `<ele>${p.alt.toFixed(1)}</ele>` : "";
+      let timeTag = "";
+      if (p.t) {
+        const ms = Date.parse(p.t);
+        if (!isNaN(ms)) timeTag = `<time>${new Date(ms).toISOString()}</time>`;
+      }
+      lines.push(`      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}">${eleTag}${timeTag}</trkpt>`);
+    });
+    lines.push("    </trkseg>", "  </trk>", "</gpx>");
+    return lines.join("\n");
+  }
+
   function exportSingleRecordCSV(rec) {
+    if (!rec) return;
     const headers = ["시간", "위도", "경도", "고도(m)", "속도(km/h)", "심박수(BPM)", "케이던스(SPM)"];
-    const rows = (rec.track || []).map((p) => [p.t, p.lat, p.lng, p.alt, p.speed, p.hr, p.cad].join(","));
+    const rows = (rec.track || []).map((p) => [p.t ?? "", p.lat ?? "", p.lng ?? "", p.alt ?? "", p.speed ?? "", p.hr ?? "", p.cad ?? ""].join(","));
     const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `BikeLog_${rec.date.replace(/[: ]/g, "-")}.csv`; a.click();
-    URL.revokeObjectURL(url);
+    const safeDate = String(rec.date || "record").replace(/[: /]/g, "-");
+    saveTextFilePortable_v45(`BikeLog_${safeDate}.csv`, csv, "text/csv;charset=utf-8");
+  }
+
+  function exportSingleRecordGPX(rec) {
+    const pts = getValidRecordTrackPts_v45(rec);
+    if (pts.length < 2) {
+      alert("GPS 이동 경로가 없는 기록(실내 운동 등)은 GPX 파일로 저장할 수 없습니다.");
+      return;
+    }
+    const gpxXml = buildGpxXmlFromRecord_v45(rec);
+    const safeDate = String(rec.date || "record").replace(/[: /]/g, "-");
+    saveTextFilePortable_v45(`BikeTrack_${safeDate}.gpx`, gpxXml, "application/gpx+xml");
+  }
+
+  function startNavigationFromRecord(rec) {
+    if (!mainMap || !window.kakao || !kakao.maps) {
+      alert("카카오맵이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    const pts = getValidRecordTrackPts_v45(rec);
+    if (pts.length < 2) {
+      alert("GPS 이동 경로가 없는 기록(실내 운동 등)은 경로 안내를 시작할 수 없습니다.");
+      return;
+    }
+    const courseName = `${rec.sport || "주행기록"} ${rec.date || ""}`.trim();
+    const path = [];
+    const elevs = [];
+    let hasEle = false;
+    pts.forEach((p) => {
+      path.push(new kakao.maps.LatLng(p.lat, p.lng));
+      if (typeof p.alt === "number" && !isNaN(p.alt)) {
+        elevs.push(p.alt);
+        hasEle = true;
+      } else {
+        elevs.push(null);
+      }
+    });
+
+    const last = path[path.length - 1];
+    isReroutingNow = false;
+    dismissOffRouteAlert();
+    activeDestination = { name: courseName, lat: last.getLat(), lng: last.getLng() };
+    activeWaypoints = [{ lat: last.getLat(), lng: last.getLng() }];
+    routeTurnSteps = buildKakaoTurnStepsForGpx(path, courseName, []);
+    turnVoiceSpokenMap = {};
+    workzoneVoiceSpokenMap = {};
+    dismissedWorkzoneId = null;
+    lastRerouteCompletedTs = Date.now();
+    offRouteStrikeCount = 0;
+    lastRouteProgressIdx = 0;
+
+    closeRecordsView();
+    renderRoutePolyline(courseName, path, last.getLat(), last.getLng());
+    fetchAndRenderRouteElevation(path, hasEle ? elevs : null);
+    checkWorkzonesForActiveRoute(path, []);
+    saveActiveRouteToStorage();
+    requestWakeLock();
+    startBackgroundKeepAlive();
+    speakKoreanAlert(`${courseName} 저장 기록 경로 안내를 시작합니다.`);
   }
 
   // =========================================================================
