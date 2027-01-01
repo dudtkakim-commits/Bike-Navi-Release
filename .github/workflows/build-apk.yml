@@ -1,4 +1,4 @@
-name: Build Bike Navi APK
+name: Build Bike Navi Android APK
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,162 +24,340 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies and sync Android
+      - name: Install dependencies and sync Capacitor Android
         run: |
           npm install
-          npx cap add android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
           npx cap sync android
 
-      - name: Patch Android Native Fullscreen, Swipe-Back & Barometer (v42)
+      - name: Patch Android Native Fullscreen, Swipe-Back, Barometer, TTS & Downloads (v45)
         run: |
-          python3 - << 'EOF'
-          import glob, os, textwrap
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import re
 
-          # 1. styles.xml (v41 동일)
-          styles_path = "android/app/src/main/res/values/styles.xml"
-          with open(styles_path, "r", encoding="utf-8") as f:
-              s = f.read()
-          fs_items = (
-              '        <item name="android:windowFullscreen">true</item>\n'
-              '        <item name="android:statusBarColor">@android:color/transparent</item>\n'
-              '        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n'
-              '        <item name="android:fitsSystemWindows">false</item>'
-          )
-          if 'android:windowFullscreen' not in s:
-              s = s.replace('        <item name="windowNoTitle">true</item>', '        <item name="windowNoTitle">true</item>\n' + fs_items, 1)
-              s = s.replace('        <item name="android:background">@drawable/splash</item>', '        <item name="android:background">@drawable/splash</item>\n' + fs_items, 1)
-              with open(styles_path, "w", encoding="utf-8") as f:
-                  f.write(s)
+          java_root = Path("android/app/src/main/java")
+          main_candidates = list(java_root.rglob("MainActivity.java"))
+          if not main_candidates:
+              raise RuntimeError("MainActivity.java not found under android/app/src/main/java")
+          main_java = main_candidates[0]
+          pkg_dir = main_java.parent
+          pkg_match = re.search(r"^\s*package\s+([a-zA-Z0-9_.]+)\s*;", main_java.read_text(encoding="utf-8"), re.M)
+          pkg_name = pkg_match.group(1) if pkg_match else "com.bikenavi.app"
+          print(f"Detected package: {pkg_name} at {pkg_dir}")
 
-          # 2. AndroidManifest.xml (v41 동일)
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r", encoding="utf-8") as f:
-              mf = f.read()
-          if 'android:enableOnBackInvokedCallback' not in mf:
-              mf = mf.replace('<application', '<application\n        android:enableOnBackInvokedCallback="false"', 1)
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(mf)
+          # 1. BikeNaviNativePlugin.java (Fullscreen + Exit + Barometer + Korean TTS + MediaStore Downloads)
+          plugin_code = f'''package {pkg_name};
 
-          # 3. BikeNaviNativePlugin.java (v41 전체화면/종료 + v42 기압센서 추가) & MainActivity.java (v41 동일)
-          java_files = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
-          assert java_files, "MainActivity.java not found"
-          main_java = java_files[0]
-          pkg_dir = os.path.dirname(main_java)
-          with open(main_java, "r", encoding="utf-8") as f:
-              pkg_line = f.readline().strip()
-
-          plugin_java = pkg_line + "\n" + textwrap.dedent("""
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
           import android.content.Context;
           import android.hardware.Sensor;
           import android.hardware.SensorEvent;
           import android.hardware.SensorEventListener;
           import android.hardware.SensorManager;
+          import android.media.AudioAttributes;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.speech.tts.TextToSpeech;
+          import android.view.View;
+          import android.view.Window;
+          import android.view.WindowManager;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
           import com.getcapacitor.PluginCall;
           import com.getcapacitor.PluginMethod;
           import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+          import java.util.Locale;
 
           @CapacitorPlugin(name = "BikeNaviNative")
-          public class BikeNaviNativePlugin extends Plugin implements SensorEventListener {
+          public class BikeNaviNativePlugin extends Plugin implements SensorEventListener {{
               private SensorManager sensorManager;
               private Sensor pressureSensor;
-              private boolean isBaroListening = false;
-              private long lastEmitMs = 0L;
+              private boolean baroActive = false;
+              private long lastBaroEmitMs = 0L;
+
+              private TextToSpeech tts;
+              private boolean ttsReady = false;
+              private String pendingSpeechText = null;
+              private float pendingSpeechRate = 1.05f;
+              private float pendingSpeechPitch = 1.0f;
+
+              @Override
+              public void load() {{
+                  super.load();
+                  initTts();
+              }}
+
+              private void initTts() {{
+                  if (getContext() == null) return;
+                  try {{
+                      tts = new TextToSpeech(getContext().getApplicationContext(), status -> {{
+                          if (status == TextToSpeech.SUCCESS && tts != null) {{
+                              int langRes = tts.setLanguage(Locale.KOREA);
+                              if (langRes == TextToSpeech.LANG_MISSING_DATA || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {{
+                                  tts.setLanguage(Locale.getDefault());
+                              }}
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {{
+                                  AudioAttributes attrs = new AudioAttributes.Builder()
+                                      .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                      .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                      .build();
+                                  tts.setAudioAttributes(attrs);
+                              }}
+                              ttsReady = true;
+                              if (pendingSpeechText != null && !pendingSpeechText.isEmpty()) {{
+                                  String queued = pendingSpeechText;
+                                  float r = pendingSpeechRate;
+                                  float p = pendingSpeechPitch;
+                                  pendingSpeechText = null;
+                                  speakInternal(queued, r, p);
+                              }}
+                          }}
+                      }});
+                  }} catch (Exception ignored) {{}}
+              }}
+
+              private void speakInternal(String text, float rate, float pitch) {{
+                  if (tts == null || !ttsReady) return;
+                  try {{
+                      tts.setSpeechRate(Math.max(0.5f, Math.min(2.0f, rate)));
+                      tts.setPitch(Math.max(0.5f, Math.min(2.0f, pitch)));
+                      String utteranceId = "bn_" + System.currentTimeMillis();
+                      tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
+                  }} catch (Exception ignored) {{}}
+              }}
 
               @PluginMethod
-              public void enforceFullScreen(PluginCall call) {
-                  if (getActivity() instanceof MainActivity) {
-                      getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).applyImmersiveFullScreen());
-                  }
+              public void speak(PluginCall call) {{
+                  String text = call.getString("text", "").trim();
+                  float rate = call.getFloat("rate", 1.05f);
+                  float pitch = call.getFloat("pitch", 1.0f);
+                  if (text.isEmpty()) {{
+                      call.resolve();
+                      return;
+                  }}
+                  if (tts == null) {{
+                      pendingSpeechText = text;
+                      pendingSpeechRate = rate;
+                      pendingSpeechPitch = pitch;
+                      initTts();
+                      call.resolve();
+                      return;
+                  }}
+                  if (!ttsReady) {{
+                      pendingSpeechText = text;
+                      pendingSpeechRate = rate;
+                      pendingSpeechPitch = pitch;
+                      call.resolve();
+                      return;
+                  }}
+                  speakInternal(text, rate, pitch);
                   call.resolve();
-              }
+              }}
 
               @PluginMethod
-              public void exitApp(PluginCall call) {
+              public void stopSpeaking(PluginCall call) {{
+                  pendingSpeechText = null;
+                  if (tts != null) {{
+                      try {{ tts.stop(); }} catch (Exception ignored) {{}}
+                  }}
                   call.resolve();
-                  if (getActivity() != null) {
-                      getActivity().runOnUiThread(() -> getActivity().finishAffinity());
-                  }
-              }
+              }}
 
               @PluginMethod
-              public void startBarometer(PluginCall call) {
-                  JSObject ret = new JSObject();
-                  try {
-                      if (sensorManager == null && getContext() != null) {
+              public void saveTextFile(PluginCall call) {{
+                  String filename = call.getString("filename", "bikenavi_export.txt");
+                  String content = call.getString("content", "");
+                  String mimeType = call.getString("mimeType", "text/plain");
+                  if (mimeType.contains(";")) {{
+                      mimeType = mimeType.split(";")[0].trim();
+                  }}
+                  try {{
+                      byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                      String savedName = filename;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {{
+                          ContentResolver resolver = getContext().getContentResolver();
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
+                          values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                          Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) {{
+                              call.reject("Failed to create download entry");
+                              return;
+                          }}
+                          try (OutputStream out = resolver.openOutputStream(uri)) {{
+                              if (out == null) {{
+                                  call.reject("Failed to open output stream");
+                                  return;
+                              }}
+                              out.write(bytes);
+                              out.flush();
+                          }}
+                      }} else {{
+                          File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                          if (!dir.exists()) dir.mkdirs();
+                          File outFile = new File(dir, filename);
+                          try (FileOutputStream fos = new FileOutputStream(outFile)) {{
+                              fos.write(bytes);
+                              fos.flush();
+                          }}
+                          savedName = outFile.getName();
+                      }}
+                      JSObject ret = new JSObject();
+                      ret.put("saved", true);
+                      ret.put("displayName", savedName);
+                      ret.put("location", "Downloads");
+                      call.resolve(ret);
+                  }} catch (Exception e) {{
+                      call.reject("Save failed: " + e.getMessage());
+                  }}
+              }}
+
+              @PluginMethod
+              public void enforceFullScreen(PluginCall call) {{
+                  if (getActivity() == null) {{
+                      call.resolve();
+                      return;
+                  }}
+                  getActivity().runOnUiThread(() -> {{
+                      try {{
+                          Window window = getActivity().getWindow();
+                          WindowCompat.setDecorFitsSystemWindows(window, false);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {{
+                              WindowManager.LayoutParams lp = window.getAttributes();
+                              lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                                  ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                                  : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                              window.setAttributes(lp);
+                          }}
+                          View decorView = window.getDecorView();
+                          WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decorView);
+                          if (controller != null) {{
+                              controller.setSystemBarsBehavior(
+                                  WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                              );
+                              controller.hide(WindowInsetsCompat.Type.statusBars());
+                          }}
+                          View contentView = getActivity().findViewById(android.R.id.content);
+                          if (contentView != null) {{
+                              contentView.setPadding(0, 0, 0, 0);
+                              ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, insets) -> {{
+                                  v.setPadding(0, 0, 0, 0);
+                                  return WindowInsetsCompat.CONSUMED;
+                              }});
+                          }}
+                      }} catch (Exception ignored) {{}}
+                      call.resolve();
+                  }});
+              }}
+
+              @PluginMethod
+              public void exitApp(PluginCall call) {{
+                  if (getActivity() != null) {{
+                      getActivity().runOnUiThread(() -> {{
+                          try {{ getActivity().finishAffinity(); }} catch (Exception ignored) {{}}
+                      }});
+                  }}
+                  call.resolve();
+              }}
+
+              @PluginMethod
+              public void startBarometer(PluginCall call) {{
+                  try {{
+                      if (sensorManager == null && getContext() != null) {{
                           sensorManager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
-                      }
-                      if (sensorManager != null) {
+                      }}
+                      if (sensorManager != null) {{
                           pressureSensor = sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE);
-                      }
-                      if (pressureSensor == null) {
+                      }}
+                      JSObject ret = new JSObject();
+                      if (pressureSensor == null) {{
                           ret.put("available", false);
                           call.resolve(ret);
                           return;
-                      }
-                      if (!isBaroListening) {
+                      }}
+                      if (!baroActive) {{
                           sensorManager.registerListener(this, pressureSensor, SensorManager.SENSOR_DELAY_UI);
-                          isBaroListening = true;
-                      }
+                          baroActive = true;
+                      }}
                       ret.put("available", true);
                       call.resolve(ret);
-                  } catch (Exception e) {
+                  }} catch (Exception e) {{
+                      JSObject ret = new JSObject();
                       ret.put("available", false);
                       call.resolve(ret);
-                  }
-              }
+                  }}
+              }}
 
               @PluginMethod
-              public void stopBarometer(PluginCall call) {
-                  if (sensorManager != null && isBaroListening) {
-                      sensorManager.unregisterListener(this);
-                      isBaroListening = false;
-                  }
+              public void stopBarometer(PluginCall call) {{
+                  if (sensorManager != null && baroActive) {{
+                      try {{ sensorManager.unregisterListener(this); }} catch (Exception ignored) {{}}
+                  }}
+                  baroActive = false;
                   call.resolve();
-              }
+              }}
 
               @Override
-              public void onSensorChanged(SensorEvent event) {
+              public void onSensorChanged(SensorEvent event) {{
                   if (event == null || event.sensor == null || event.sensor.getType() != Sensor.TYPE_PRESSURE) return;
-                  if (event.values == null || event.values.length == 0) return;
                   long now = System.currentTimeMillis();
-                  if (now - lastEmitMs < 250L) return;
-                  lastEmitMs = now;
-
+                  if (now - lastBaroEmitMs < 250L) return;
+                  lastBaroEmitMs = now;
                   float hpa = event.values[0];
                   float altM = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, hpa);
                   JSObject data = new JSObject();
                   data.put("pressureHpa", hpa);
                   data.put("altitudeM", altM);
-                  data.put("timestamp", now);
+                  data.put("ts", now);
                   notifyListeners("barometerReading", data);
-              }
+              }}
 
               @Override
-              public void onAccuracyChanged(Sensor sensor, int accuracy) {
-              }
+              public void onAccuracyChanged(Sensor sensor, int accuracy) {{}}
 
               @Override
-              protected void handleOnDestroy() {
-                  if (sensorManager != null && isBaroListening) {
-                      sensorManager.unregisterListener(this);
-                      isBaroListening = false;
-                  }
+              protected void handleOnDestroy() {{
+                  if (sensorManager != null && baroActive) {{
+                      try {{ sensorManager.unregisterListener(this); }} catch (Exception ignored) {{}}
+                      baroActive = false;
+                  }}
+                  if (tts != null) {{
+                      try {{
+                          tts.stop();
+                          tts.shutdown();
+                      }} catch (Exception ignored) {{}}
+                      tts = null;
+                      ttsReady = false;
+                  }}
                   super.handleOnDestroy();
-              }
-          }
-          """)
-          with open(os.path.join(pkg_dir, "BikeNaviNativePlugin.java"), "w", encoding="utf-8") as f:
-              f.write(plugin_java)
+              }}
+          }}
+          '''
+          (pkg_dir / "BikeNaviNativePlugin.java").write_text(plugin_code, encoding="utf-8")
 
-          activity_java = pkg_line + "\n" + textwrap.dedent("""
-          import android.graphics.Color;
+          # 2. MainActivity.java (Register plugin before super.onCreate + fullscreen + swipe-back)
+          main_code = f'''package {pkg_name};
+
           import android.os.Build;
           import android.os.Bundle;
           import android.view.View;
+          import android.view.Window;
           import android.view.WindowManager;
-          import android.webkit.WebView;
           import androidx.activity.OnBackPressedCallback;
           import androidx.core.view.ViewCompat;
           import androidx.core.view.WindowCompat;
@@ -186,96 +365,88 @@ jobs:
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
 
-          public class MainActivity extends BridgeActivity {
+          public class MainActivity extends BridgeActivity {{
               @Override
-              protected void onCreate(Bundle savedInstanceState) {
+              protected void onCreate(Bundle savedInstanceState) {{
                   registerPlugin(BikeNaviNativePlugin.class);
                   super.onCreate(savedInstanceState);
-                  applyImmersiveFullScreen();
+                  applyBikeNaviFullScreen();
 
-                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {{
                       @Override
-                      public void handleOnBackPressed() {
-                          dispatchBackToWebView();
-                      }
-                  });
-              }
+                      public void handleOnBackPressed() {{
+                          if (getBridge() != null && getBridge().getWebView() != null) {{
+                              getBridge().getWebView().evaluateJavascript(
+                                  "if (typeof window.handleBikeNaviBackPress === 'function') {{ window.handleBikeNaviBackPress(); }}",
+                                  null
+                              );
+                          }}
+                      }}
+                  }});
+              }}
 
               @Override
-              public void onStart() {
-                  super.onStart();
-                  applyImmersiveFullScreen();
-              }
-
-              @Override
-              public void onResume() {
-                  super.onResume();
-                  applyImmersiveFullScreen();
-              }
-
-              @Override
-              public void onWindowFocusChanged(boolean hasFocus) {
+              public void onWindowFocusChanged(boolean hasFocus) {{
                   super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) {
-                      applyImmersiveFullScreen();
-                  }
-              }
+                  if (hasFocus) {{
+                      applyBikeNaviFullScreen();
+                  }}
+              }}
 
-              public void applyImmersiveFullScreen() {
-                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-                  getWindow().setStatusBarColor(Color.TRANSPARENT);
-                  getWindow().setNavigationBarColor(Color.TRANSPARENT);
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                      WindowManager.LayoutParams lp = getWindow().getAttributes();
-                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-                      getWindow().setAttributes(lp);
-                  } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                      WindowManager.LayoutParams lp = getWindow().getAttributes();
-                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                      getWindow().setAttributes(lp);
-                  }
-
-                  View content = findViewById(android.R.id.content);
-                  if (content != null) {
-                      content.setFitsSystemWindows(false);
-                      content.setPadding(0, 0, 0, 0);
-                      ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
-                          v.setPadding(0, 0, 0, 0);
-                          if (insets.isVisible(WindowInsetsCompat.Type.statusBars())) {
-                              v.postDelayed(this::applyImmersiveFullScreen, 250);
-                          }
-                          return WindowInsetsCompat.CONSUMED;
-                      });
-                  }
-                  WebView wv = getBridge() != null ? getBridge().getWebView() : null;
-                  if (wv != null) {
-                      wv.setFitsSystemWindows(false);
-                      wv.setPadding(0, 0, 0, 0);
-                  }
-
-                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-                  if (controller != null) {
-                      controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                      controller.hide(WindowInsetsCompat.Type.statusBars());
-                  }
-              }
-
-              private void dispatchBackToWebView() {
-                  runOnUiThread(() -> {
-                      WebView wv = getBridge() != null ? getBridge().getWebView() : null;
-                      if (wv != null) {
-                          wv.evaluateJavascript(
-                              "if(window.__bikeNaviHandleBackButton){window.__bikeNaviHandleBackButton();}else{window.dispatchEvent(new CustomEvent('bikeNaviBack'));}",
-                              null
+              private void applyBikeNaviFullScreen() {{
+                  try {{
+                      Window window = getWindow();
+                      WindowCompat.setDecorFitsSystemWindows(window, false);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {{
+                          WindowManager.LayoutParams lp = window.getAttributes();
+                          lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                              ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                              : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                          window.setAttributes(lp);
+                      }}
+                      View decorView = window.getDecorView();
+                      WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decorView);
+                      if (controller != null) {{
+                          controller.setSystemBarsBehavior(
+                              WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                           );
-                      }
-                  });
-              }
-          }
-          """)
-          with open(main_java, "w", encoding="utf-8") as f:
-              f.write(activity_java)
-          EOF
+                          controller.hide(WindowInsetsCompat.Type.statusBars());
+                      }}
+                      View contentView = findViewById(android.R.id.content);
+                      if (contentView != null) {{
+                          contentView.setPadding(0, 0, 0, 0);
+                          ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, insets) -> {{
+                              v.setPadding(0, 0, 0, 0);
+                              return WindowInsetsCompat.CONSUMED;
+                          }});
+                      }}
+                  }} catch (Exception ignored) {{}}
+              }}
+          }}
+          '''
+          main_java.write_text(main_code, encoding="utf-8")
+
+          # 3. AndroidManifest.xml (enableOnBackInvokedCallback=false + TTS_SERVICE query for Android 11-17)
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text(encoding="utf-8")
+          if 'android:enableOnBackInvokedCallback' not in manifest:
+              manifest = manifest.replace(
+                  "<application",
+                  '<application android:enableOnBackInvokedCallback="false"',
+                  1
+              )
+          if 'android.intent.action.TTS_SERVICE' not in manifest:
+              tts_query = (
+                  "    <queries>\n"
+                  "        <intent>\n"
+                  "            <action android:name=\"android.intent.action.TTS_SERVICE\" />\n"
+                  "        </intent>\n"
+                  "    </queries>\n"
+              )
+              manifest = manifest.replace("</manifest>", tts_query + "</manifest>", 1)
+          manifest_path.write_text(manifest, encoding="utf-8")
+          print("Patched BikeNaviNativePlugin.java, MainActivity.java, and AndroidManifest.xml successfully.")
+          PYEOF
 
       - name: Build Debug APK
         run: |
@@ -283,8 +454,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Bike-Navi-APK
+          name: Bike-Navi-v45-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
